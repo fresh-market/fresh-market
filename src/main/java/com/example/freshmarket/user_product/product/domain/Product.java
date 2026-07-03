@@ -1,4 +1,4 @@
-package com.example.freshmarket.user_product.domain;
+package com.example.freshmarket.user_product.product.domain;
 
 import jakarta.persistence.*;
 import lombok.*;

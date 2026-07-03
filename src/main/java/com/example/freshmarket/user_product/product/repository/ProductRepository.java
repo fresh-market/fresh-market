@@ -1,7 +1,7 @@
-package com.example.freshmarket.user_product.repository;
+package com.example.freshmarket.user_product.product.repository;
 
-import com.example.freshmarket.user_product.domain.Product;
-import com.example.freshmarket.user_product.domain.SaleStatus;
+import com.example.freshmarket.user_product.product.domain.Product;
+import com.example.freshmarket.user_product.product.domain.SaleStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;

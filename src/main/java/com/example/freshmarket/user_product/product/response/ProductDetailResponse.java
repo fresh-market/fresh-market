@@ -1,4 +1,4 @@
-package com.example.freshmarket.user_product.dto;
+package com.example.freshmarket.user_product.product.response;
 
 import lombok.Builder;
 import lombok.Getter;

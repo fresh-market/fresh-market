@@ -1,10 +1,10 @@
-package com.example.freshmarket.user_product.service;
+package com.example.freshmarket.user_product.product.service;
 
-import com.example.freshmarket.user_product.domain.Product;
-import com.example.freshmarket.user_product.domain.SaleStatus;
-import com.example.freshmarket.user_product.dto.ProductDetailResponse;
-import com.example.freshmarket.user_product.dto.ProductListResponse;
-import com.example.freshmarket.user_product.repository.ProductRepository;
+import com.example.freshmarket.user_product.product.domain.Product;
+import com.example.freshmarket.user_product.product.domain.SaleStatus;
+import com.example.freshmarket.user_product.product.response.ProductDetailResponse;
+import com.example.freshmarket.user_product.product.response.ProductListResponse;
+import com.example.freshmarket.user_product.product.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
