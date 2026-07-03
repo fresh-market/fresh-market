@@ -4,7 +4,9 @@ import com.example.freshmarket.admin.dto.AdminLoginRequest;
 import com.example.freshmarket.admin.dto.AdminLoginResponse;
 import com.example.freshmarket.admin.dto.AdminRegisterRequest;
 import com.example.freshmarket.admin.dto.AdminRegisterResponse;
+import com.example.freshmarket.admin.dto.MemberGradeChangeRequest;
 import com.example.freshmarket.admin.service.AdminAdminService;
+import com.example.freshmarket.admin.service.AdminMemberService;
 import com.example.freshmarket.common.response.SuccessResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
 
     private final AdminAdminService adminService;
+    private final AdminMemberService adminMemberService;
 
     // ============== Admin ==============
 
@@ -49,6 +52,33 @@ public class AdminController {
 
         adminService.deleteAdmin(adminId, superAdminId);
 
+        return SuccessResponse.of(null);
+    }
+
+    // ============== Member ==============
+
+    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
+    @PatchMapping("/members/{memberId}/block/{adminId}")
+    public SuccessResponse<Void> blockMember(@PathVariable Long memberId,
+                                              @PathVariable Long adminId) {
+        adminMemberService.blockMember(memberId, adminId);
+        return SuccessResponse.of(null);
+    }
+
+    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
+    @PatchMapping("/members/{memberId}/unblock/{adminId}")
+    public SuccessResponse<Void> unBlockMember(@PathVariable Long memberId,
+                                                @PathVariable Long adminId) {
+        adminMemberService.unBlockMember(memberId, adminId);
+        return SuccessResponse.of(null);
+    }
+
+    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
+    @PatchMapping("/members/{memberId}/grade/{adminId}")
+    public SuccessResponse<Void> changeMemberGrade(@PathVariable Long memberId,
+                                                    @PathVariable Long adminId,
+                                                    @RequestBody @Valid MemberGradeChangeRequest request) {
+        adminMemberService.changeMemberGrade(memberId, request.gradeId(), adminId);
         return SuccessResponse.of(null);
     }
 }

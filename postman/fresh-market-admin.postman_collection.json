@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "fresh-market - Admin API",
+    "description": "F26~F30 admin 계정/회원 관리 API (muzi 작업분). baseUrl, superAdminId, adminId, memberId, gradeId 변수는 seed.sql로 데이터 넣은 뒤 실제 id로 맞춰서 쓰세요.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9006" },
+    { "key": "superAdminId", "value": "1" },
+    { "key": "adminId", "value": "1" },
+    { "key": "memberId", "value": "1" },
+    { "key": "gradeId", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "Admin 인증/계정",
+      "item": [
+        {
+          "name": "관리자 로그인 (F26)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/login", "host": ["{{baseUrl}}"], "path": ["api", "admin", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loginId\": \"superadmin\",\n  \"password\": \"test1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "관리자 등록 (F27, SUPER_ADMIN만 가능)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{superAdminId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "{{superAdminId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loginId\": \"admin2\",\n  \"password\": \"test1234\",\n  \"name\": \"신규관리자\"\n}"
+            }
+          }
+        },
+        {
+          "name": "관리자 삭제 (F27, SUPER_ADMIN만 가능)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/{{adminId}}/{{superAdminId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "{{adminId}}", "{{superAdminId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - 회원 관리 (F30)",
+      "item": [
+        {
+          "name": "회원 차단",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/members/{{memberId}}/block/{{adminId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "members", "{{memberId}}", "block", "{{adminId}}"]
+            }
+          }
+        },
+        {
+          "name": "회원 차단 해제",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/members/{{memberId}}/unblock/{{adminId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "members", "{{memberId}}", "unblock", "{{adminId}}"]
+            }
+          }
+        },
+        {
+          "name": "회원 등급 변경",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/members/{{memberId}}/grade/{{adminId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "members", "{{memberId}}", "grade", "{{adminId}}"]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gradeId\": {{gradeId}}\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

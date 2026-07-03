@@ -1,5 +1,7 @@
 package com.example.freshmarket.member;
 
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -89,13 +91,25 @@ public class Member {
         this.deletedAt = LocalDateTime.now();
     }
 
+    // [김현우] 예외분기 추가
     public void block() {
         ensureNotWithdrawn();
+
+        if (this.status == MemberStatus.BLOCKED) {
+            throw new BusinessException(ErrorCode.ALREADY_BLOCKED_MEMBER);
+        }
+
         this.status = MemberStatus.BLOCKED;
     }
 
+    // [김현우] 예외분기 추가
     public void reactivate() {
         ensureNotWithdrawn();
+
+        if (this.status == MemberStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.ALREADY_ACTIVE_MEMBER);
+        }
+
         this.status = MemberStatus.ACTIVE;
     }
 
@@ -115,9 +129,10 @@ public class Member {
     }
 
     // 탈퇴(소프트딜리트)는 종단 상태이므로, 탈퇴 후에는 다른 상태 전이를 막는다 (F3)
+    // [김현우] BusinessException으로 수정
     private void ensureNotWithdrawn() {
         if (this.status == MemberStatus.WITHDRAWN) {
-            throw new IllegalStateException("탈퇴한 회원의 상태는 변경할 수 없습니다.");
+            throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
         }
     }
 
@@ -203,4 +218,6 @@ public class Member {
                 ", status=" + status +
                 '}';
     }
+
+
 }
