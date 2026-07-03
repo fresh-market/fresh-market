@@ -31,7 +31,9 @@ public class AuditLog {
     @Column(length = 100)
     private String target;
 
-    @Lob
+    // DDL(V1__init_schema.sql)에서 detail 컬럼이 TEXT로 정의되어 있어,
+    // @Lob(LONGTEXT로 검증) 대신 컬럼 타입을 명시해 DDL과 일치시킴
+    @Column(columnDefinition = "TEXT")
     private String detail;
 
     @CreatedDate
