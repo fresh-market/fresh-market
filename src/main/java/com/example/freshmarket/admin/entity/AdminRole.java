@@ -1,4 +1,4 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.entity;
 
 public enum AdminRole {
 

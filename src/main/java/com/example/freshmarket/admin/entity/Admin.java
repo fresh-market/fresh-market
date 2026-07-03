@@ -1,4 +1,4 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.entity;
 
 import com.example.freshmarket.common.entity.BaseEntity;
 import jakarta.persistence.*;
@@ -6,10 +6,7 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "admin")

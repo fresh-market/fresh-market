@@ -1,4 +1,4 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

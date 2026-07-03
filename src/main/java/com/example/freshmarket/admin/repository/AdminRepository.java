@@ -1,5 +1,6 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.repository;
 
+import com.example.freshmarket.admin.entity.Admin;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

@@ -1,5 +1,7 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.dto;
 
+import com.example.freshmarket.admin.entity.AdminRole;
+import com.example.freshmarket.admin.entity.Admin;
 import jakarta.validation.constraints.NotBlank;
 
 public record AdminRegisterRequest(@NotBlank String loginId,
