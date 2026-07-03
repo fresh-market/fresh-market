@@ -1,5 +1,6 @@
 package com.example.freshmarket.admin;
 
+import com.example.freshmarket.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -15,12 +16,8 @@ import java.time.LocalDateTime;
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Admin {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "admin_id")
-    private Long id;
+@AttributeOverride(name = "id", column = @Column(name = "admin_id"))
+public class Admin extends BaseEntity {
 
     @Column(name = "login_id", nullable = false, length = 50)
     private String loginId;
@@ -34,10 +31,6 @@ public class Admin {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private AdminRole role;
-
-    @CreatedDate
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
 
     @Builder
     private Admin(String loginId, String passwordHash, String name, AdminRole role) {
