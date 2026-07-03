@@ -49,8 +49,7 @@ public class Product {
     @Column(name = "min_shelf_life_days", nullable = false)
     private Integer minShelfLifeDays;
 
-    @Lob
-    @Column(name = "description")
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "deleted_at")

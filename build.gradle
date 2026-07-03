@@ -49,8 +49,8 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    implementation 'io.swagger.core.v3:swagger-models:2.2.21'
-    implementation 'io.swagger.core.v3:swagger-annotations:2.2.21'
+//    implementation 'io.swagger.core.v3:swagger-models:2.2.21'
+//    implementation 'io.swagger.core.v3:swagger-annotations:2.2.21'
 }
 
 tasks.named('test') {
