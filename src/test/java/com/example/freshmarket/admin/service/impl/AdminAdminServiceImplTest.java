@@ -1,4 +1,4 @@
-package com.example.freshmarket.admin;
+package com.example.freshmarket.admin.service.impl;
 
 import com.example.freshmarket.admin.dto.AdminLoginResponse;
 import com.example.freshmarket.admin.dto.AdminRegisterRequest;
@@ -6,7 +6,6 @@ import com.example.freshmarket.admin.dto.AdminRegisterResponse;
 import com.example.freshmarket.admin.entity.Admin;
 import com.example.freshmarket.admin.entity.AdminRole;
 import com.example.freshmarket.admin.repository.AdminRepository;
-import com.example.freshmarket.admin.service.impl.AdminAdminServiceImpl;
 import com.example.freshmarket.auditlog.AuditLogRepository;
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
