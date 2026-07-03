@@ -1,24 +1,20 @@
 package com.example.freshmarket.user_product.product.domain;
 
+import com.example.freshmarket.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
 
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Table(name = "product", uniqueConstraints = @UniqueConstraint(columnNames = "product_code"))
+@AttributeOverride(name = "id", column = @Column(name = "product_id"))
 @Entity
 @Getter
 @ToString(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Product {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "product_id")
-    private Long id;
+public class Product extends BaseEntity {
 
     @Column(name = "product_code", nullable = false, length = 50, unique = true)
     private String productCode;
@@ -53,9 +49,5 @@ public class Product {
     private String description;
 
     @Column(name = "deleted_at")
-    private Instant deletedAt;
-
-    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
-    @ColumnDefault("CURRENT_TIMESTAMP")
-    private Instant createdAt;
+    private LocalDateTime deletedAt;
 }

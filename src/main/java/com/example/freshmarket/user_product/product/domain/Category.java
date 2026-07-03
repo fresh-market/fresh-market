@@ -1,5 +1,6 @@
 package com.example.freshmarket.user_product.product.domain;
 
+import com.example.freshmarket.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -10,17 +11,13 @@ import java.util.List;
 
 @Entity
 @Table(name = "category")
+@AttributeOverride(name = "id", column = @Column(name = "category_id"))
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @ToString(onlyExplicitlyIncluded = true)
-public class Category {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "category_id")
-    private Long id;
+public class Category extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "parent_id")

@@ -4,6 +4,7 @@ import lombok.Builder;
 import lombok.Getter;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
@@ -20,5 +21,5 @@ public class ProductDetailResponse {
     private Integer minShelfLifeDays;
     private String description;
     private List<String> imageUrls;
-    private Instant createdAt;
+    private LocalDateTime createdAt;
 }

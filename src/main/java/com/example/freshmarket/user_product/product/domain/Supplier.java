@@ -1,5 +1,6 @@
 package com.example.freshmarket.user_product.product.domain;
 
+import com.example.freshmarket.common.entity.BaseEntity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -7,17 +8,13 @@ import lombok.*;
 
 @Entity
 @Table(name = "supplier")
+@AttributeOverride(name = "id", column = @Column(name = "supplier_id"))
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @ToString(onlyExplicitlyIncluded = true)
-public class Supplier {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "supplier_id")
-    private Long id;
+public class Supplier extends BaseEntity {
 
     @ToString.Include
     @NotNull
