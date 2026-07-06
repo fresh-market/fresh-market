@@ -1,4 +1,4 @@
-package com.example.freshmarket.service;
+package com.example.freshmarket.domain.service;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

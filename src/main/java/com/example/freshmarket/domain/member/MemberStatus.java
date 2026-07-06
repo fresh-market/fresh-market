@@ -1,4 +1,4 @@
-package com.example.freshmarket.member;
+package com.example.freshmarket.domain.member;
 
 public enum MemberStatus {
     ACTIVE,

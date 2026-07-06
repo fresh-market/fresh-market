@@ -1,4 +1,4 @@
-package com.example.freshmarket.service;
+package com.example.freshmarket.domain.service;
 
 import org.springframework.stereotype.Service;
 
