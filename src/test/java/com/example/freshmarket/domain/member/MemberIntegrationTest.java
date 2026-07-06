@@ -57,7 +57,7 @@ class MemberIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.id").isNumber())
                 .andExpect(jsonPath("$.data.email").value("test@example.com"))
-                .andExpect(jsonPath("$.data.gradeName").value("기본"))
+                .andExpect(jsonPath("$.data.memberGradeId").isNumber())
                 .andExpect(jsonPath("$.data.marketingAgreed").value(true))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"))
                 .andReturn();

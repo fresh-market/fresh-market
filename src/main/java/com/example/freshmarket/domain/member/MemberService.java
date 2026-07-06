@@ -27,7 +27,7 @@ public class MemberService {
             throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
         }
 
-        MemberGrade defaultGrade = memberGradeRepository.findByName(MemberGrade.DEFAULT_GRADE_NAME)
+        MemberGrade defaultGrade = memberGradeRepository.findByIsDefaultTrue()
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEFAULT_MEMBER_GRADE_NOT_FOUND));
 
         Member member = Member.builder()
@@ -35,7 +35,7 @@ public class MemberService {
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .name(request.name())
                 .phone(request.phone())
-                .memberGrade(defaultGrade)
+                .memberGradeId(defaultGrade.getId())
                 .marketingAgreed(request.marketingAgreed())
                 .build();
         memberRepository.save(member);

@@ -1,19 +1,13 @@
 package com.example.freshmarket.domain.member;
 
-import com.example.freshmarket.domain.membergrade.MemberGrade;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MemberTest {
 
-    private static final MemberGrade DEFAULT_GRADE = MemberGrade.builder()
-            .name("기본")
-            .discountRate(BigDecimal.ZERO)
-            .build();
+    private static final Long DEFAULT_GRADE_ID = 1L;
 
     private Member.MemberBuilder validBuilder() {
         return Member.builder()
@@ -21,7 +15,7 @@ class MemberTest {
                 .passwordHash("encodedPassword")
                 .name("홍길동")
                 .phone("010-1234-5678")
-                .memberGrade(DEFAULT_GRADE)
+                .memberGradeId(DEFAULT_GRADE_ID)
                 .marketingAgreed(true);
     }
 
@@ -33,7 +27,7 @@ class MemberTest {
         assertThat(member.getPasswordHash()).isEqualTo("encodedPassword");
         assertThat(member.getName()).isEqualTo("홍길동");
         assertThat(member.getPhone()).isEqualTo("010-1234-5678");
-        assertThat(member.getMemberGrade()).isEqualTo(DEFAULT_GRADE);
+        assertThat(member.getMemberGradeId()).isEqualTo(DEFAULT_GRADE_ID);
         assertThat(member.isMarketingAgreed()).isTrue();
         assertThat(member.getStatus()).isEqualTo(MemberStatus.ACTIVE);
         assertThat(member.getDeletedAt()).isNull();
@@ -75,9 +69,9 @@ class MemberTest {
     }
 
     @Test
-    void memberGrade가_없으면_가입할_수_없다() {
-        assertThatThrownBy(() -> validBuilder().memberGrade(null).build())
+    void memberGradeId가_없으면_가입할_수_없다() {
+        assertThatThrownBy(() -> validBuilder().memberGradeId(null).build())
                 .isInstanceOf(NullPointerException.class)
-                .hasMessageContaining("memberGrade");
+                .hasMessageContaining("memberGradeId");
     }
 }

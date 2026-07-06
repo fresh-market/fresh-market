@@ -6,5 +6,5 @@ import java.util.Optional;
 
 public interface MemberGradeRepository extends JpaRepository<MemberGrade, Long> {
 
-    Optional<MemberGrade> findByName(String name);
+    Optional<MemberGrade> findByIsDefaultTrue();
 }

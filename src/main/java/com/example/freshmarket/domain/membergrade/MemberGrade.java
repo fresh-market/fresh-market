@@ -20,9 +20,6 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class MemberGrade extends BaseMutableTimeEntity {
 
-    // 회원가입 시 신규 회원에게 부여되는 기본 등급명. member_grade 테이블에 시드로 존재해야 한다.
-    public static final String DEFAULT_GRADE_NAME = "기본";
-
     @Column(nullable = false, unique = true, length = 50)
     private String name;
 
@@ -32,10 +29,14 @@ public class MemberGrade extends BaseMutableTimeEntity {
     @Column(name = "promotion_rule")
     private String promotionRule;
 
+    @Column(name = "is_default", nullable = false)
+    private boolean isDefault;
+
     @Builder
-    private MemberGrade(String name, BigDecimal discountRate, String promotionRule) {
+    private MemberGrade(String name, BigDecimal discountRate, String promotionRule, boolean isDefault) {
         this.name = Objects.requireNonNull(name, "name");
         this.discountRate = Objects.requireNonNull(discountRate, "discountRate");
         this.promotionRule = promotionRule;
+        this.isDefault = isDefault;
     }
 }

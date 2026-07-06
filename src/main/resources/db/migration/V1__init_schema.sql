@@ -127,6 +127,7 @@ CREATE TABLE member_grade (
     name            VARCHAR(50)  NOT NULL, -- 등급명 (기본/단골 등)
     discount_rate   DECIMAL(5,2) NOT NULL DEFAULT 0.00, -- 등급 할인율(%)
     promotion_rule  VARCHAR(255) NULL, -- 승급 기준
+    is_default      BOOLEAN      NOT NULL DEFAULT TRUE, -- 회원가입 시 부여할 기본 등급 여부(정확히 1개여야 함)
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (member_grade_id),

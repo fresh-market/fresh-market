@@ -5,7 +5,7 @@ public record MemberRegisterResponse(
         String email,
         String name,
         String phone,
-        String gradeName,
+        Long memberGradeId,
         boolean marketingAgreed,
         String status) {
 
@@ -15,7 +15,7 @@ public record MemberRegisterResponse(
                 member.getEmail(),
                 member.getName(),
                 member.getPhone(),
-                member.getMemberGrade().getName(),
+                member.getMemberGradeId(),
                 member.isMarketingAgreed(),
                 member.getStatus().name());
     }
