@@ -115,6 +115,8 @@ class AdminMemberServiceImplTest {
 
         assertThat(member.getStatus()).isEqualTo(MemberStatus.BLOCKED);
 
+        // Todo: 테스트코드 마저 작성
+
     }
 
 
