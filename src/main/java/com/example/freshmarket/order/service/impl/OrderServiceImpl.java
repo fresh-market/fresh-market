@@ -105,7 +105,7 @@ public class OrderServiceImpl implements OrderService {
         // 임시 구현
         int discountAmount = 0;
         int shippingFee = productAmount >= 50000 ? 0 : 3000;
-        int totalAmount = productAmount + shippingFee;
+        int totalAmount = productAmount + shippingFee - discountAmount;
         int earnedPoint = 0;
 
         Order order = Order.builder()
@@ -133,7 +133,7 @@ public class OrderServiceImpl implements OrderService {
             Product product = orderProducts.get(i);
 
             OrderItem orderItem = OrderItem.builder()
-                    .orderId(savedOrder.getId())
+                    .orderId(order.getId())
                     .productId(product.getId())
                     .nameSnapshot(product.getName())
                     .unitPrice(product.getPrice())
