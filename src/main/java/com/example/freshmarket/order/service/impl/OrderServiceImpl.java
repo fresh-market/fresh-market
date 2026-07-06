@@ -6,6 +6,11 @@ import com.example.freshmarket.cart.Cart;
 import com.example.freshmarket.cart.CartItem;
 import com.example.freshmarket.cart.repository.CartItemRepository;
 import com.example.freshmarket.cart.repository.CartRepository;
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
+import com.example.freshmarket.member.Member;
+import com.example.freshmarket.member.MemberStatus;
+import com.example.freshmarket.member.repository.MemberRepository;
 import com.example.freshmarket.order.ChangedBy;
 import com.example.freshmarket.order.Order;
 import com.example.freshmarket.order.dto.OrderCreateRequest;
@@ -51,17 +56,18 @@ public class OrderServiceImpl implements OrderService {
     private final StockAllocationRepository stockAllocationRepository;
     private final OrderStatusHistoryRepository orderStatusHistoryRepository;
     private final PaymentRepository paymentRepository;
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional
     public OrderCreateResponse createOrder(Long memberId, OrderCreateRequest request) {
-        // 1. cart/cart_item 조회, address 조회
-        // 2. product 현재가/판매상태 확인 + 금액 계산
-        // 3. orders, order_item 저장
-        // 4. stock_lot FEFO 차감 + stock_allocation 기록
-        // 5. order_status_history(PAYMENT_PENDING) 기록
-        // 6. payment(PENDING) 생성
-        // 7. cart_item 삭제
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        if (member.getStatus() != MemberStatus.ACTIVE) {
+            throw new IllegalArgumentException("비정상적인 회원"); // Todo: 예외처리
+        }
 
         Cart cart = cartRepository.findByMemberId(memberId)
                 .orElseThrow(() -> new IllegalArgumentException("회원이 존재하지 않음")); // Todo: 예외코드 만들기
