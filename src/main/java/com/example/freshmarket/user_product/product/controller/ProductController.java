@@ -11,7 +11,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/user-product")
+@RequestMapping("/api/v1/user-product")
 @RequiredArgsConstructor
 public class ProductController {
 

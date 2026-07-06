@@ -13,7 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/user-product/{productId}/qna")
+@RequestMapping("/api/v1/user-product/{productId}/qna")
 @RequiredArgsConstructor
 public class QnaController {
 
