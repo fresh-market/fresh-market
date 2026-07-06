@@ -50,23 +50,29 @@ class AdminMemberServiceImplTest {
     }
 
     private Member createBasicMember() {
-        return Member.register("basicmember@example.com",
+        Member member =  Member.register("basicmember@example.com",
                 "password",
                 "일반멤버",
                 "일반멤버",
                 "01001000110",
                 1L,
                 true);
+
+        ReflectionTestUtils.setField(member, "id", 1L);
+        return member;
     }
 
     private Member createVipMember() {
-        return Member.register("vipmember@example.com",
+        Member member =  Member.register("vipmember@example.com",
                 "password",
                 "vip멤버",
                 "vip멤버123",
                 "01001000110",
                 2L,
                 true);
+
+        ReflectionTestUtils.setField(member, "id", 2L);
+        return member;
     }
 
     private MemberGrade createBasicMemberGrade() {
@@ -91,7 +97,7 @@ class AdminMemberServiceImplTest {
         when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
 
         // when
-        adminMemberService.blockMember(1L, 1L);
+        adminMemberService.blockMember(member.getId(), 1L);
 
         // then
         assertThat(member.getStatus()).isEqualTo(MemberStatus.BLOCKED);
