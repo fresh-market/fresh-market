@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AttributeOverride(name = "id", column = @Column(name = "order_id"))
-public class Orders extends BaseEntity {
+public class Order extends BaseEntity {
 
     @Column(name = "order_no", nullable = false, length = 30)
     private String orderNo;
@@ -64,10 +64,10 @@ public class Orders extends BaseEntity {
     private LocalDateTime orderedAt = LocalDateTime.now();
 
     @Builder
-    private Orders(String orderNo, Long memberId, OrderStatus status, int productAmount,
-                    int discountAmount, int shippingFee, int totalAmount, int earnedPoint,
-                    String shipRecipient, String shipPhone, String shipZipcode,
-                    String shipAddress, String shipMessage, LocalDateTime orderedAt) {
+    private Order(String orderNo, Long memberId, OrderStatus status, int productAmount,
+                  int discountAmount, int shippingFee, int totalAmount, int earnedPoint,
+                  String shipRecipient, String shipPhone, String shipZipcode,
+                  String shipAddress, String shipMessage, LocalDateTime orderedAt) {
         this.orderNo = orderNo;
         this.memberId = memberId;
         this.status = status != null ? status : OrderStatus.PAYMENT_PENDING;
