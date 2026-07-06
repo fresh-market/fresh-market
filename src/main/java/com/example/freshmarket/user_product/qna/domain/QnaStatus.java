@@ -1,4 +1,4 @@
-package com.example.freshmarket.user_product.review.domain;
+package com.example.freshmarket.user_product.qna.domain;
 
 public enum QnaStatus {
     WAITING, ANSWERED
