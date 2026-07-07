@@ -7,9 +7,11 @@ import com.example.freshmarket.admin.dto.AdminRegisterResponse;
 import com.example.freshmarket.admin.dto.MemberGradeChangeRequest;
 import com.example.freshmarket.admin.service.AdminAdminService;
 import com.example.freshmarket.admin.service.AdminMemberService;
+import com.example.freshmarket.admin.userdetails.AdminUserDetails;
 import com.example.freshmarket.common.response.SuccessResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -28,12 +30,13 @@ public class AdminController {
         return SuccessResponse.of(response);
     }
 
-    @PostMapping("/{superAdminId}")
-    // Todo: Security 구현 전까지 Pathvariable로 superAdminId 받음
+    @PostMapping
     public SuccessResponse<AdminRegisterResponse> register(
             @RequestBody @Valid AdminRegisterRequest request,
-            @PathVariable Long superAdminId) {
-        AdminRegisterResponse response = adminService.register(request, superAdminId);
+            @AuthenticationPrincipal AdminUserDetails details) {
+
+
+        AdminRegisterResponse response = adminService.register(request, details.getAdmin().getId());
         return SuccessResponse.of(response);
     }
 
@@ -45,40 +48,36 @@ public class AdminController {
 //        return SuccessResponse.of(null);
 //    }
 
-    // Todo: Security 구현 전까지 Pathvariable로 superAdminId 받음
-    @DeleteMapping("/{adminId}/{superAdminId}")
+    @DeleteMapping("/{adminId}")
     public SuccessResponse<Void> deleteAdmin(@PathVariable Long adminId,
-                            @PathVariable Long superAdminId) {
+                            @AuthenticationPrincipal AdminUserDetails details) {
 
-        adminService.deleteAdmin(adminId, superAdminId);
+        adminService.deleteAdmin(adminId, details.getAdmin().getId());
 
         return SuccessResponse.of(null);
     }
 
     // ============== Member ==============
 
-    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
-    @PatchMapping("/members/{memberId}/block/{adminId}")
+    @PatchMapping("/members/{memberId}/block")
     public SuccessResponse<Void> blockMember(@PathVariable Long memberId,
-                                              @PathVariable Long adminId) {
-        adminMemberService.blockMember(memberId, adminId);
+                                             @AuthenticationPrincipal AdminUserDetails details) {
+        adminMemberService.blockMember(memberId, details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
 
-    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
-    @PatchMapping("/members/{memberId}/unblock/{adminId}")
+    @PatchMapping("/members/{memberId}/unblock")
     public SuccessResponse<Void> unBlockMember(@PathVariable Long memberId,
-                                                @PathVariable Long adminId) {
-        adminMemberService.unBlockMember(memberId, adminId);
+                                               @AuthenticationPrincipal AdminUserDetails details) {
+        adminMemberService.unBlockMember(memberId, details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
 
-    // Todo: Security 구현 전까지 Pathvariable로 adminId 받음
-    @PatchMapping("/members/{memberId}/grade/{adminId}")
+    @PatchMapping("/members/{memberId}/grade")
     public SuccessResponse<Void> changeMemberGrade(@PathVariable Long memberId,
-                                                    @PathVariable Long adminId,
+                                                   @AuthenticationPrincipal AdminUserDetails details,
                                                     @RequestBody @Valid MemberGradeChangeRequest request) {
-        adminMemberService.changeMemberGrade(memberId, request.gradeId(), adminId);
+        adminMemberService.changeMemberGrade(memberId, request.gradeId(), details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
 }
