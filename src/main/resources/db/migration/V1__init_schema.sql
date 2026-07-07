@@ -128,10 +128,12 @@ CREATE TABLE member_grade (
     discount_rate   DECIMAL(5,2) NOT NULL DEFAULT 0.00, -- 등급 할인율(%)
     promotion_rule  VARCHAR(255) NULL, -- 승급 기준
     is_default      BOOLEAN      NOT NULL DEFAULT TRUE, -- 회원가입 시 부여할 기본 등급 여부(정확히 1개여야 함)
+    is_default_key  TINYINT GENERATED ALWAYS AS (CASE WHEN is_default THEN 1 ELSE NULL END), -- is_default=TRUE가 항상 1개임을 DB가 강제하기 위한 계산 컬럼
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (member_grade_id),
     UNIQUE KEY uk_member_grade_name (name),
+    UNIQUE KEY uk_member_grade_single_default (is_default_key),
     CONSTRAINT chk_member_grade_discount_rate CHECK (discount_rate BETWEEN 0 AND 100)
 ); -- 회원 등급
 
@@ -162,9 +164,11 @@ CREATE TABLE address (
     road_address    VARCHAR(255) NOT NULL, -- 도로명 주소
     detail_address  VARCHAR(255) NULL,
     is_default      BOOLEAN      NOT NULL DEFAULT FALSE, -- 기본 배송지
+    is_default_key  BIGINT GENERATED ALWAYS AS (CASE WHEN is_default THEN member_id ELSE NULL END), -- 회원별로 is_default=TRUE가 최대 1개임을 DB가 강제하기 위한 계산 컬럼
     created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (address_id),
+    UNIQUE KEY uk_address_single_default_per_member (is_default_key),
     CONSTRAINT fk_address_member FOREIGN KEY (member_id) REFERENCES member (member_id)
 ); -- 회원 배송지
 
