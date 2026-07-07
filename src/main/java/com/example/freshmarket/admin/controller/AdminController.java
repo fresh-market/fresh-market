@@ -9,6 +9,8 @@ import com.example.freshmarket.admin.service.AdminAdminService;
 import com.example.freshmarket.admin.service.AdminMemberService;
 import com.example.freshmarket.admin.userdetails.AdminUserDetails;
 import com.example.freshmarket.common.response.SuccessResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,8 +27,10 @@ public class AdminController {
     // ============== Admin ==============
 
     @PostMapping("/login")
-    public SuccessResponse<AdminLoginResponse> login(@RequestBody @Valid AdminLoginRequest request) {
-        AdminLoginResponse response = adminService.login(request.loginId(), request.password());
+    public SuccessResponse<AdminLoginResponse> login(@RequestBody @Valid AdminLoginRequest request,
+                                                     HttpServletRequest httpRequest,
+                                                     HttpServletResponse httpResponse) {
+        AdminLoginResponse response = adminService.login(request.loginId(), request.password(), httpRequest, httpResponse);
         return SuccessResponse.of(response);
     }
 
@@ -34,7 +38,6 @@ public class AdminController {
     public SuccessResponse<AdminRegisterResponse> register(
             @RequestBody @Valid AdminRegisterRequest request,
             @AuthenticationPrincipal AdminUserDetails details) {
-
 
         AdminRegisterResponse response = adminService.register(request, details.getAdmin().getId());
         return SuccessResponse.of(response);
@@ -62,6 +65,7 @@ public class AdminController {
     @PatchMapping("/members/{memberId}/block")
     public SuccessResponse<Void> blockMember(@PathVariable Long memberId,
                                              @AuthenticationPrincipal AdminUserDetails details) {
+
         adminMemberService.blockMember(memberId, details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
@@ -69,6 +73,7 @@ public class AdminController {
     @PatchMapping("/members/{memberId}/unblock")
     public SuccessResponse<Void> unBlockMember(@PathVariable Long memberId,
                                                @AuthenticationPrincipal AdminUserDetails details) {
+
         adminMemberService.unBlockMember(memberId, details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
@@ -77,6 +82,7 @@ public class AdminController {
     public SuccessResponse<Void> changeMemberGrade(@PathVariable Long memberId,
                                                    @AuthenticationPrincipal AdminUserDetails details,
                                                     @RequestBody @Valid MemberGradeChangeRequest request) {
+
         adminMemberService.changeMemberGrade(memberId, request.gradeId(), details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
