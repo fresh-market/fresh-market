@@ -6,7 +6,7 @@ import com.example.freshmarket.modules.admin.dto.AdminRegisterResponse;
 import com.example.freshmarket.modules.admin.entity.Admin;
 import com.example.freshmarket.modules.admin.entity.AdminRole;
 import com.example.freshmarket.modules.admin.repository.AdminRepository;
-import com.example.freshmarket.modules.admin.service.impl.AdminAdminServiceImpl;
+import com.example.freshmarket.modules.admin.service.AdminAdminService;
 import com.example.freshmarket.modules.auditlog.AuditLogRepository;
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class AdminAdminServiceImplTest {
+class AdminAdminServiceTest {
 
     @Mock
     private AdminRepository adminRepository;
@@ -40,7 +40,7 @@ class AdminAdminServiceImplTest {
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
-    private AdminAdminServiceImpl adminAdminService;
+    private AdminAdminService adminAdminService;
 
     // ===== 테스트용 Admin 생성 헬퍼 =====
 
