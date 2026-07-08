@@ -4,10 +4,16 @@ import com.example.freshmarket.modules.admin.dto.AdminLoginRequest;
 import com.example.freshmarket.modules.admin.dto.AdminLoginResponse;
 import com.example.freshmarket.modules.admin.dto.AdminRegisterRequest;
 import com.example.freshmarket.modules.admin.dto.AdminRegisterResponse;
+import com.example.freshmarket.modules.admin.dto.MemberGradeChangeRequest;
 import com.example.freshmarket.modules.admin.service.AdminAdminService;
+import com.example.freshmarket.modules.admin.service.AdminMemberService;
+import com.example.freshmarket.modules.admin.userdetails.AdminUserDetails;
 import com.example.freshmarket.common.response.SuccessResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,21 +22,24 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
 
     private final AdminAdminService adminService;
+    private final AdminMemberService adminMemberService;
 
     // ============== Admin ==============
 
     @PostMapping("/login")
-    public SuccessResponse<AdminLoginResponse> login(@RequestBody @Valid AdminLoginRequest request) {
-        AdminLoginResponse response = adminService.login(request.loginId(), request.password());
+    public SuccessResponse<AdminLoginResponse> login(@RequestBody @Valid AdminLoginRequest request,
+                                                     HttpServletRequest httpRequest,
+                                                     HttpServletResponse httpResponse) {
+        AdminLoginResponse response = adminService.login(request.loginId(), request.password(), httpRequest, httpResponse);
         return SuccessResponse.of(response);
     }
 
-    @PostMapping("/{superAdminId}")
-    // Todo: Security 구현 전까지 Pathvariable로 superAdminId 받음
+    @PostMapping
     public SuccessResponse<AdminRegisterResponse> register(
             @RequestBody @Valid AdminRegisterRequest request,
-            @PathVariable Long superAdminId) {
-        AdminRegisterResponse response = adminService.register(request, superAdminId);
+            @AuthenticationPrincipal AdminUserDetails details) {
+
+        AdminRegisterResponse response = adminService.register(request, details.getAdmin().getId());
         return SuccessResponse.of(response);
     }
 
@@ -42,13 +51,39 @@ public class AdminController {
 //        return SuccessResponse.of(null);
 //    }
 
-    // Todo: Security 구현 전까지 Pathvariable로 superAdminId 받음
-    @DeleteMapping("/{adminId}/{superAdminId}")
+    @DeleteMapping("/{adminId}")
     public SuccessResponse<Void> deleteAdmin(@PathVariable Long adminId,
-                            @PathVariable Long superAdminId) {
+                            @AuthenticationPrincipal AdminUserDetails details) {
 
-        adminService.deleteAdmin(adminId, superAdminId);
+        adminService.deleteAdmin(adminId, details.getAdmin().getId());
 
+        return SuccessResponse.of(null);
+    }
+
+    // ============== Member ==============
+
+    @PatchMapping("/members/{memberId}/block")
+    public SuccessResponse<Void> blockMember(@PathVariable Long memberId,
+                                             @AuthenticationPrincipal AdminUserDetails details) {
+
+        adminMemberService.blockMember(memberId, details.getAdmin().getId());
+        return SuccessResponse.of(null);
+    }
+
+    @PatchMapping("/members/{memberId}/unblock")
+    public SuccessResponse<Void> unBlockMember(@PathVariable Long memberId,
+                                               @AuthenticationPrincipal AdminUserDetails details) {
+
+        adminMemberService.unBlockMember(memberId, details.getAdmin().getId());
+        return SuccessResponse.of(null);
+    }
+
+    @PatchMapping("/members/{memberId}/grade")
+    public SuccessResponse<Void> changeMemberGrade(@PathVariable Long memberId,
+                                                   @AuthenticationPrincipal AdminUserDetails details,
+                                                    @RequestBody @Valid MemberGradeChangeRequest request) {
+
+        adminMemberService.changeMemberGrade(memberId, request.gradeId(), details.getAdmin().getId());
         return SuccessResponse.of(null);
     }
 }

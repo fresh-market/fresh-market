@@ -7,15 +7,23 @@ import com.example.freshmarket.modules.admin.entity.Admin;
 import com.example.freshmarket.modules.admin.entity.AdminRole;
 import com.example.freshmarket.modules.admin.repository.AdminRepository;
 import com.example.freshmarket.modules.admin.service.AdminAdminService;
+import com.example.freshmarket.modules.admin.userdetails.AdminUserDetails;
 import com.example.freshmarket.modules.auditlog.AuditLogRepository;
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
@@ -23,9 +31,7 @@ import java.util.Optional;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AdminAdminServiceTest {
@@ -38,6 +44,12 @@ class AdminAdminServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private AuthenticationManager authenticationManager;
+
+    @Mock
+    private SecurityContextRepository securityContextRepository;
 
     @InjectMocks
     private AdminAdminService adminAdminService;
@@ -58,7 +70,7 @@ class AdminAdminServiceTest {
     }
 
     private Admin createNormalAdmin() {
-        return createAdmin("normal", "encodedPassword", "일반관리자", AdminRole.ADMIN);
+        return createAdmin("normaladmin", "encodedPassword", "일반관리자", AdminRole.ADMIN);
     }
 
     @Test
@@ -66,48 +78,38 @@ class AdminAdminServiceTest {
 
         // given
         Admin admin = createAdmin("admin", "password", "관리자", AdminRole.ADMIN);
+        AdminUserDetails userDetails = new AdminUserDetails(admin);
+        Authentication authenticated =
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
 
-        when(adminRepository.findByLoginId("admin")).thenReturn(Optional.of(admin));
-        when(passwordEncoder.matches("password", "password")).thenReturn(true);
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(authenticated);
+
+        HttpServletRequest httpRequest = mock(HttpServletRequest.class);
+        HttpServletResponse httpResponse = mock(HttpServletResponse.class);
 
         // when
-        AdminLoginResponse response = adminAdminService.login("admin", "password");
+        AdminLoginResponse response = adminAdminService.login("admin", "password", httpRequest, httpResponse);
 
         // then
         assertThat(response.name()).isEqualTo("관리자");
         assertThat(response.role()).isEqualTo(AdminRole.ADMIN);
+        verify(securityContextRepository).saveContext(any(), eq(httpRequest), eq(httpResponse)); // 세션 저장 호출 검증
     }
 
     @Test
-    void 로그인_실패_잘못된ID입력() {
+    void 로그인_실패_잘못된정보입력() {
 
-        // given
-        when(adminRepository.findByLoginId(any())).thenReturn(Optional.empty());
-
-        // when then
-        assertThatThrownBy(() -> adminAdminService.login("admin", "password"))
-                .isInstanceOf(BusinessException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.ADMIN_NOT_FOUND);
-    }
-
-    @Test
-    void 로그인실패_잘못된PW입력() {
-
-        // given
-        Admin admin = createAdmin("admin", "password", "관리자", AdminRole.ADMIN);
-
-        when(adminRepository.findByLoginId("admin")).thenReturn(Optional.of(admin));
-        // login("admin", "wrongPassword") 호출 시 실제로는
-        // matches("wrongPassword", admin.getPasswordHash()="password")가 호출된다
-        when(passwordEncoder.matches("wrongPassword", "password")).thenReturn(false);
+        // given: AuthenticationManager가 인증 실패(아이디 없음이든 비번 틀림이든 동일하게 처리)
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new BadCredentialsException("bad credentials"));
 
         // when then
-        assertThatThrownBy(() -> adminAdminService.login("admin", "wrongPassword"))
+        assertThatThrownBy(() -> adminAdminService.login(
+                "admin", "wrongPassword", mock(HttpServletRequest.class), mock(HttpServletResponse.class)))
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.INVALID_PASSWORD);
-
     }
 
     @Test
