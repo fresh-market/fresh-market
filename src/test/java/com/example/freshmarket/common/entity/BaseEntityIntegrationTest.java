@@ -12,10 +12,13 @@ import org.springframework.test.context.TestPropertySource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-// FreshMarketApplication의 @EntityScan이 domain 패키지로 범위를 좁혀놨기 때문에,
+// FreshMarketApplication의 @EntityScan이 modules 패키지로 범위를 좁혀놨기 때문에,
 // 이 테스트만의 로컬 @Entity 픽스처(BaseEntityFixture)를 스캔하려면 별도로 명시해야 한다.
 @DataJpaTest
-@EntityScan(basePackages = "com.example.freshmarket.common.entity")
+@EntityScan(basePackages = {
+        "com.example.freshmarket.common.entity",
+        "com.example.freshmarket.modules"
+})
 @TestPropertySource(properties = {
         "spring.flyway.enabled=false",
         "spring.jpa.hibernate.ddl-auto=create-drop"
