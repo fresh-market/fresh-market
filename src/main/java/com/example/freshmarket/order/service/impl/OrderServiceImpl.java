@@ -38,10 +38,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -96,9 +96,51 @@ public class OrderServiceImpl implements OrderService {
 
         int productAmount = 0;
 
+//        for (CartItem cartItem : cartItems) {
+//            Product product = productRepository.findById(cartItem.getProductId())
+//                    .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+//
+//            if (product.getSaleStatus() == ProductSaleStatus.OFF_SALE) {
+//                throw new BusinessException(ErrorCode.PRODUCT_OFF_SALE);
+//            }
+//
+//            if (product.getSaleStatus() == ProductSaleStatus.SOLD_OUT) {
+//                throw new BusinessException(ErrorCode.PRODUCT_SOLD_OUT);
+//            }
+//
+//            orderProducts.add(product);
+//
+//            productAmount += product.getPrice() * cartItem.getQty();
+//        }
+
+        /** [김현우] N+1 해결 방안
+         *  핵심은 productRepository.findById()대신 productMap.get()을 사용하는 것
+         *  DB왕복 시간보다 메모리 연산 시간이 훨씬 빠르다. (반복문 순회)
+         *  ProductMap<Long id, Product product>을 만드는 과정
+         *
+         *  1. cartItems에서 productId만 추출해 List형태로 저장한다. (stream-map 사용)
+         *  2. productRepository.findAllById(productIds)로 Products를 받아온다.
+         *  3. Products의 원소에서 추출한 id을 key, products자신을 value로 Map에 저장한다.
+         *  4. cartItems를 돌면서 map.get(cartItem.getProduct(id))를 통해 Product를 가져온다.
+         *  5. null, productStatus 등의 검증을 수행한다.
+         */
+
+        List<Long> productIds = cartItems.stream()
+                .map(CartItem::getProductId)
+                .toList();
+
+        List<Product> products = productRepository.findAllById(productIds);
+        Map<Long, Product> productMap = new HashMap<>();
+        for (Product product : products) {
+            productMap.put(product.getId(), product);
+        }
+
         for (CartItem cartItem : cartItems) {
-            Product product = productRepository.findById(cartItem.getProductId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+            Product product = productMap.get(cartItem.getProductId());
+
+            if (product == null) {
+                throw new BusinessException(ErrorCode.PRODUCT_NOT_FOUND);
+            }
 
             if (product.getSaleStatus() == ProductSaleStatus.OFF_SALE) {
                 throw new BusinessException(ErrorCode.PRODUCT_OFF_SALE);
@@ -109,18 +151,17 @@ public class OrderServiceImpl implements OrderService {
             }
 
             orderProducts.add(product);
-
             productAmount += product.getPrice() * cartItem.getQty();
         }
 
-        // 임시 구현
         int discountAmount = 0;
         int shippingFee = productAmount >= 50000 ? 0 : 3000;
         int totalAmount = productAmount + shippingFee - discountAmount;
         int earnedPoint = 0;
 
         Order order = Order.builder()
-                .orderNo("orderNo 임시생성")
+                // order_id가 발급되기 전이라 임시값. save() 직후 실제 주문번호로 덮어씀
+                .orderNo("TEMP-" + System.nanoTime())
                 .memberId(memberId)
                 .status(OrderStatus.PAYMENT_PENDING)
                 .productAmount(productAmount)
@@ -138,6 +179,13 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         Order savedOrder = orderRepository.save(order);
+
+        // Todo: util 패키지에 분리
+        // order_id가 이 시점에 발급되므로, 그걸로 사람이 읽을 수 있는 주문번호를 만들어 채운다.
+        // order_id는 DB auto-increment라 별도 락 없이도 유일성이 보장됨
+        String orderNo = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+                + "-" + String.format("%06d", savedOrder.getId());
+        savedOrder.assignOrderNo(orderNo);
 
         for (int i = 0; i < cartItems.size(); i++) {
             CartItem cartItem = cartItems.get(i);

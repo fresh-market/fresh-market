@@ -83,4 +83,9 @@ public class Order extends BaseEntity {
         this.shipMessage = shipMessage;
         this.orderedAt = orderedAt != null ? orderedAt : LocalDateTime.now();
     }
+
+    // order_id를 사용해 OrderNo 할당
+    public void assignOrderNo(String orderNo) {
+        this.orderNo = orderNo;
+    }
 }
