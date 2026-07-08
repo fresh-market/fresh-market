@@ -96,6 +96,7 @@ public class OrderServiceImpl implements OrderService {
 
         int productAmount = 0;
 
+        // Todo: N+1버전으로 성능 비교 측정
 //        for (CartItem cartItem : cartItems) {
 //            Product product = productRepository.findById(cartItem.getProductId())
 //                    .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
