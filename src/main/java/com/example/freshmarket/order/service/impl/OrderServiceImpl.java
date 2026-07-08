@@ -82,7 +82,6 @@ public class OrderServiceImpl implements OrderService {
 
         List<Product> orderProducts = new ArrayList<>();
 
-        int totalPrice = 0;
         int productAmount = 0;
 
         for (CartItem cartItem : cartItems) {
