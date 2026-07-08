@@ -81,12 +81,12 @@ tasks.named('jacocoTestReport') {
 
     // afterEvaluate 블록을 제거하고 sourceSets를 직접 참조하는 방식으로 변경합니다.
     def excludes = [
-        "**/*Application*",
-        "**/*Config*",
-        "**/*Dto*",
-        "**/*Request*",
-        "**/*Response*",
-        "**/*Exception*"
+            "**/*Application*",
+            "**/*Config*",
+            "**/*Dto*",
+            "**/*Request*",
+            "**/*Response*",
+            "**/*Exception*"
     ]
 
     classDirectories.setFrom(sourceSets.main.output.classesDirs.collect {
