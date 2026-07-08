@@ -62,22 +62,22 @@ class OrderServiceTest {
     @InjectMocks
     private OrderService orderService;
 
-    // Todo: builder패턴으로 교체 예정
+    // member-api 병합 후 Member는 register()/block()/withdraw() 같은 도메인 메서드가 없는
+    // builder 전용 엔티티가 됐다. 회원 상태 전이는 아직 회원 담당 쪽에 없으므로,
+    // 테스트에서는 id와 마찬가지로 status도 ReflectionTestUtils로 직접 주입한다.
     private Member createMember(Long id, MemberStatus status) {
-        Member member = Member.register(
-                "member" + id + "@example.com",
-                "password",
-                "테스트회원" + id,
-                "01012345678",
-                1L,          // memberGradeId
-                true         // marketingAgreed
-        );
+        Member member = Member.builder()
+                .email("member" + id + "@example.com")
+                .passwordHash("password")
+                .name("테스트회원" + id)
+                .phone("01012345678")
+                .memberGradeId(1L)
+                .marketingAgreed(true)
+                .build();
         ReflectionTestUtils.setField(member, "id", id);
 
-        if (status == MemberStatus.BLOCKED) {
-            member.block();
-        } else if (status == MemberStatus.WITHDRAWN) {
-            member.withdraw();
+        if (status != MemberStatus.ACTIVE) {
+            ReflectionTestUtils.setField(member, "status", status);
         }
 
         return member;
@@ -161,9 +161,8 @@ class OrderServiceTest {
         Product p1 = createProduct(1L, 1000, SaleStatus.ON_SALE);
         Product p2 = createProduct(2L, 2000, SaleStatus.ON_SALE);
         Product p3 = createProduct(3L, 3000, SaleStatus.ON_SALE);
-        when(productRepository.findById(1L)).thenReturn(Optional.of(p1));
-        when(productRepository.findById(2L)).thenReturn(Optional.of(p2));
-        when(productRepository.findById(3L)).thenReturn(Optional.of(p3));
+        // OrderService는 N+1 방지를 위해 findById 대신 findAllById(productIds)를 한 번만 호출한다.
+        when(productRepository.findAllById(any())).thenReturn(List.of(p1, p2, p3));
 
         CartItem ci1 = createCartItem(1L, 1L, 1L, 2);
         CartItem ci2 = createCartItem(1L, 1L, 2L, 5);
