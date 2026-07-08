@@ -34,16 +34,19 @@ import com.example.freshmarket.stock.repository.StockLotRepository;
 import com.example.freshmarket.stockallocation.StockAllocation;
 import com.example.freshmarket.stockallocation.repository.StockAllocationRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Slf4j
 public class OrderServiceImpl implements OrderService {
 
     private final CartRepository cartRepository;
@@ -66,19 +69,28 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
         if (member.getStatus() != MemberStatus.ACTIVE) {
-            throw new IllegalArgumentException("비정상적인 회원"); // Todo: 예외처리
+            throw new BusinessException(ErrorCode.MEMBER_NOT_ACTIVE);
         }
 
         Cart cart = cartRepository.findByMemberId(memberId)
-                .orElseThrow(() -> new IllegalArgumentException("회원이 존재하지 않음")); // Todo: 예외코드 만들기
+                .orElseThrow(() -> new BusinessException(ErrorCode.CART_NOT_FOUND));
 
         List<CartItem> cartItems = cartItemRepository.findAllByCartId(cart.getId());
         if (cartItems.isEmpty()) {
-            throw new IllegalArgumentException("장바구니가 비었음"); // Todo: 예외코드 만들기
+            throw new BusinessException(ErrorCode.EMPTY_CART);
         }
 
         Address address = addressRepository.findById(request.addressId())
-                .orElseThrow(() -> new IllegalArgumentException("주소가 존재하지 않음")); // Todo: 예외코드 만들기
+                .orElseThrow(() -> new BusinessException(ErrorCode.ADDRESS_NOT_FOUND));
+
+        // 보안 상 다른 사람의 주소로 접근 시도했을 때
+        // 다른 사람의 주소가 존재하는데 권한이 없어서 실패한건지 알 수 없도록 403대신 똑같이 404를 던진다.
+        // 다만 개발자는 알아볼 수 있게 log를 추가로 남긴다.
+        if (!Objects.equals(address.getMemberId(), memberId)) {
+            log.warn("본인 소유가 아닌 주소 접근 시도. memberId={}, addressId={}", memberId, request.addressId());
+            throw new BusinessException(ErrorCode.ADDRESS_NOT_FOUND);
+        }
+
 
         List<Product> orderProducts = new ArrayList<>();
 
@@ -86,14 +98,14 @@ public class OrderServiceImpl implements OrderService {
 
         for (CartItem cartItem : cartItems) {
             Product product = productRepository.findById(cartItem.getProductId())
-                    .orElseThrow(() -> new IllegalArgumentException("상품이 존재하지 않음")); // Todo: 예외코드 만들기
+                    .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
 
             if (product.getSaleStatus() == ProductSaleStatus.OFF_SALE) {
-                throw new IllegalArgumentException("판매 중 아님"); // Todo: 예외코드 만들기
+                throw new BusinessException(ErrorCode.PRODUCT_OFF_SALE);
             }
 
             if (product.getSaleStatus() == ProductSaleStatus.SOLD_OUT) {
-                throw new IllegalArgumentException("품절된 상품"); // Todo: 예외코드 만들기
+                throw new BusinessException(ErrorCode.PRODUCT_SOLD_OUT);
             }
 
             orderProducts.add(product);
@@ -196,7 +208,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         if (remaining > 0) {
-            throw new IllegalArgumentException("재고가 부족합니다."); // Todo: 예외코드 만들기
+            throw new BusinessException(ErrorCode.INSUFFICIENT_STOCK);
         }
     }
 }
