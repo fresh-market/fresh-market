@@ -1,6 +1,8 @@
 package com.example.freshmarket.modules.member.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -59,5 +61,38 @@ public class Member extends BaseMutableTimeEntity {
         this.memberGradeId = Objects.requireNonNull(memberGradeId, "memberGradeId");
         this.marketingAgreed = marketingAgreed;
         this.status = MemberStatus.ACTIVE;
+    }
+
+    // Todo: admin 도메인(F27/F30) 필요로 임시 추가. member 담당 팀원과 최종 검토 필요.
+    // 탈퇴(WITHDRAWN)는 종단 상태이므로, 탈퇴 후에는 다른 상태 전이를 막는다.
+    public void block() {
+        ensureNotWithdrawn();
+
+        if (this.status == MemberStatus.BLOCKED) {
+            throw new BusinessException(ErrorCode.ALREADY_BLOCKED_MEMBER);
+        }
+
+        this.status = MemberStatus.BLOCKED;
+    }
+
+    public void reactivate() {
+        ensureNotWithdrawn();
+
+        if (this.status == MemberStatus.ACTIVE) {
+            throw new BusinessException(ErrorCode.ALREADY_ACTIVE_MEMBER);
+        }
+
+        this.status = MemberStatus.ACTIVE;
+    }
+
+    public void changeGrade(Long memberGradeId) {
+        ensureNotWithdrawn();
+        this.memberGradeId = Objects.requireNonNull(memberGradeId, "memberGradeId는 null일 수 없습니다.");
+    }
+
+    private void ensureNotWithdrawn() {
+        if (this.status == MemberStatus.WITHDRAWN) {
+            throw new BusinessException(ErrorCode.WITHDRAWN_MEMBER);
+        }
     }
 }

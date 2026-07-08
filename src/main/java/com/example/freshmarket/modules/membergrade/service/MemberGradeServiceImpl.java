@@ -18,4 +18,9 @@ public class MemberGradeServiceImpl implements MemberGradeService {
         return memberGradeRepository.findByIsDefaultTrue()
                 .orElseThrow(() -> new BusinessException(ErrorCode.DEFAULT_MEMBER_GRADE_NOT_FOUND));
     }
+
+    @Override
+    public boolean existsById(Long gradeId) {
+        return memberGradeRepository.existsById(gradeId);
+    }
 }

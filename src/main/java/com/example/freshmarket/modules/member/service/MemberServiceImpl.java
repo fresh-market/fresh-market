@@ -46,4 +46,36 @@ public class MemberServiceImpl implements MemberService {
 
         return MemberRegisterResponse.from(member);
     }
+
+    // Todo: admin 도메인(F27/F30) 필요로 임시 추가. member 담당 팀원과 최종 검토 필요.
+    @Override
+    @Transactional
+    public void blockMember(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+
+        member.block();
+    }
+
+    @Override
+    @Transactional
+    public void reactivateMember(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+
+        member.reactivate();
+    }
+
+    @Override
+    @Transactional
+    public void changeMemberGrade(Long memberId, Long memberGradeId) {
+        if (!memberGradeService.existsById(memberGradeId)) {
+            throw new BusinessException(ErrorCode.GRADE_NOT_FOUND);
+        }
+
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
+
+        member.changeGrade(memberGradeId);
+    }
 }
