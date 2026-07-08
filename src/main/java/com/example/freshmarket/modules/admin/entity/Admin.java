@@ -1,20 +1,18 @@
 package com.example.freshmarket.modules.admin.entity;
 
-import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.common.entity.BaseImmutableTimeEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @Entity
 @Table(name = "admin")
-@EntityListeners(AuditingEntityListener.class)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AttributeOverride(name = "id", column = @Column(name = "admin_id"))
-public class Admin extends BaseMutableTimeEntity {
+public class Admin extends BaseImmutableTimeEntity {
 
     @Column(name = "login_id", nullable = false, length = 50)
     private String loginId;
