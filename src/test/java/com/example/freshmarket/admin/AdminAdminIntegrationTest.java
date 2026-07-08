@@ -6,6 +6,7 @@ import com.example.freshmarket.admin.entity.Admin;
 import com.example.freshmarket.admin.entity.AdminRole;
 import com.example.freshmarket.admin.repository.AdminRepository;
 import com.example.freshmarket.auditlog.AuditLogRepository;
+import org.springframework.test.context.ActiveProfiles;
 import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("local")
 @Transactional
 class AdminAdminIntegrationTest {
 
