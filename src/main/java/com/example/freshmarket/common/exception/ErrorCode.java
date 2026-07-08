@@ -16,6 +16,20 @@ public enum ErrorCode {
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     DEFAULT_MEMBER_GRADE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "기본 회원 등급을 찾을 수 없습니다.");
 
+    // ADMIN
+    ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 관리자입니다."),
+    NOT_SUPER_ADMIN(HttpStatus.BAD_REQUEST, "최고관리자가 아닙니다."),
+    DUPLICATE_LOGIN_ID(HttpStatus.CONFLICT, "이미 존재하는 로그인 아이디입니다."),
+
+    // User_Product
+    INVALID_PARAMETER(HttpStatus.BAD_REQUEST, "필수 파라미터가 누락되었습니다."),
+
+    // User_Product_QnA
+    QNA_NOT_FOUND(HttpStatus.NOT_FOUND, "QnA를 찾을 수 없습니다."),
+    QNA_SECRET_FORBIDDEN(HttpStatus.FORBIDDEN, "비밀글은 작성자만 열람할 수 있습니다."),
+    QNA_ACCESS_DENIED(HttpStatus.FORBIDDEN, "본인이 작성한 QnA만 수정 및 삭제할 수 있습니다."),
+    QNA_ALREADY_ANSWERED(HttpStatus.BAD_REQUEST, "답변이 완료된 QnA는 수정할 수 없습니다.");
+
     private final HttpStatus httpStatus; // 400, 404, 500 등
     private final String message;
 }
