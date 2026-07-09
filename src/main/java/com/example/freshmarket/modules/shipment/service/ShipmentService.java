@@ -1,0 +1,71 @@
+package com.example.freshmarket.modules.shipment.service;
+
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
+import com.example.freshmarket.modules.order.domain.Order;
+import com.example.freshmarket.modules.order.repository.OrderRepository;
+import com.example.freshmarket.modules.payment.domain.Payment;
+import com.example.freshmarket.modules.payment.domain.PaymentStatus;
+import com.example.freshmarket.modules.payment.repository.PaymentRepository;
+import com.example.freshmarket.modules.shipment.domain.Shipment;
+import com.example.freshmarket.modules.shipment.dto.ShippingRequest;
+import com.example.freshmarket.modules.shipment.repository.ShipmentRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+// F14 출고/배송 스켈레톤. DTO 확정 전이라 나머지 메서드 시그니처/본문은 비워둠.
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class ShipmentService {
+
+    private final ShipmentRepository shipmentRepository;
+    private final OrderRepository orderRepository;
+    private final PaymentRepository paymentRepository;
+
+    // 관리자가 주문 목록에서 수동으로 "출고 준비 등록"을 누를 때 호출.
+    // 결제가 완료된 주문에 대해서만 출고 준비를 등록할 수 있다.
+    @Transactional
+    public void createShipment(Long orderId) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+        Payment payment = paymentRepository.findByOrderId(order.getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_NOT_COMPLETED));
+
+        if (payment.getStatus() != PaymentStatus.PAID) {
+            throw new BusinessException(ErrorCode.PAYMENT_NOT_COMPLETED);
+        }
+
+        Shipment shipment = Shipment.builder()
+                .orderId(order.getId())
+                .build();
+
+        shipmentRepository.save(shipment);
+    }
+
+    @Transactional
+    public void markAsShipped(Long shipmentId, ShippingRequest request) {
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.SHIPMENT_NOT_FOUND));
+
+        shipment.markAsShipped(request);
+    }
+
+    @Transactional
+    public void markAsDelivered(Long shipmentId) {
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.SHIPMENT_NOT_FOUND));
+
+        // Todo: 택배사 API와 연동?
+        shipment.markAsDelivered();
+    }
+
+    // Todo: F14 - 반품/교환 회수(INBOUND) 등록
+    @Transactional
+    public void createReturnShipment() {
+        throw new UnsupportedOperationException("Todo: F14 구현 예정");
+    }
+}
