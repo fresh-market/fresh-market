@@ -2,70 +2,52 @@ package com.example.freshmarket.modules.product.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-// Todo: 상품팀 개발 위해 order F11 개발용으로 임시 생성한 엔티티입니다.
-// merge할 때 상품팀이 만든 실제 Product 엔티티로 합치거나 교체해주세요. (V1__init_schema.sql product 테이블 기준)
-@Entity
-@Table(name = "product")
-@Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "product", uniqueConstraints = @UniqueConstraint(columnNames = "product_code"))
 @AttributeOverride(name = "id", column = @Column(name = "product_id"))
+@Entity
+@Getter
+@ToString(onlyExplicitlyIncluded = true)
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Product extends BaseMutableTimeEntity {
 
-    @Column(name = "product_code", nullable = false, length = 50)
+    @Column(name = "product_code", nullable = false, length = 50, unique = true)
     private String productCode;
 
-    @Column(nullable = false, length = 255)
+    @ToString.Include
+    @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "category_id", nullable = false)
-    private Long categoryId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
 
-    @Column(name = "supplier_id", nullable = false)
-    private Long supplierId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
 
-    @Column(nullable = false)
-    private int price;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "sale_status", nullable = false, length = 30)
-    private SaleStatus saleStatus = SaleStatus.ON_SALE;
+    @Column(name = "price", nullable = false)
+    private Integer price;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "storage_type", nullable = false, length = 30)
+    @Column(name = "sale_status", nullable = false)
+    private SaleStatus saleStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "storage_type", nullable = false)
     private StorageType storageType;
 
     @Column(name = "min_shelf_life_days", nullable = false)
-    private int minShelfLifeDays = 0;
+    private Integer minShelfLifeDays;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
-
-    @Builder
-    private Product(String productCode, String name, Long categoryId, Long supplierId, int price,
-                     SaleStatus saleStatus, StorageType storageType, int minShelfLifeDays,
-                     String description) {
-        this.productCode = productCode;
-        this.name = name;
-        this.categoryId = categoryId;
-        this.supplierId = supplierId;
-        this.price = price;
-        this.saleStatus = saleStatus != null ? saleStatus : SaleStatus.ON_SALE;
-        this.storageType = storageType;
-        this.minShelfLifeDays = minShelfLifeDays;
-        this.description = description;
-    }
-
-    public boolean isOnSale() {
-        return this.saleStatus == SaleStatus.ON_SALE;
-    }
 }
