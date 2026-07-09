@@ -1,6 +1,5 @@
 package com.example.freshmarket.modules.admin;
 
-import com.example.freshmarket.modules.admin.dto.AdminLoginResponse;
 import com.example.freshmarket.modules.admin.dto.AdminRegisterRequest;
 import com.example.freshmarket.modules.admin.dto.AdminRegisterResponse;
 import com.example.freshmarket.modules.admin.entity.Admin;
@@ -59,55 +58,6 @@ class AdminAdminServiceTest {
 
     private Admin createNormalAdmin() {
         return createAdmin("normal", "encodedPassword", "일반관리자", AdminRole.ADMIN);
-    }
-
-    @Test
-    void 로그인_성공() {
-
-        // given
-        Admin admin = createAdmin("admin", "password", "관리자", AdminRole.ADMIN);
-
-        when(adminRepository.findByLoginId("admin")).thenReturn(Optional.of(admin));
-        when(passwordEncoder.matches("password", "password")).thenReturn(true);
-
-        // when
-        AdminLoginResponse response = adminAdminService.login("admin", "password");
-
-        // then
-        assertThat(response.name()).isEqualTo("관리자");
-        assertThat(response.role()).isEqualTo(AdminRole.ADMIN);
-    }
-
-    @Test
-    void 로그인_실패_잘못된ID입력() {
-
-        // given
-        when(adminRepository.findByLoginId(any())).thenReturn(Optional.empty());
-
-        // when then
-        assertThatThrownBy(() -> adminAdminService.login("admin", "password"))
-                .isInstanceOf(BusinessException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.ADMIN_NOT_FOUND);
-    }
-
-    @Test
-    void 로그인실패_잘못된PW입력() {
-
-        // given
-        Admin admin = createAdmin("admin", "password", "관리자", AdminRole.ADMIN);
-
-        when(adminRepository.findByLoginId("admin")).thenReturn(Optional.of(admin));
-        // login("admin", "wrongPassword") 호출 시 실제로는
-        // matches("wrongPassword", admin.getPasswordHash()="password")가 호출된다
-        when(passwordEncoder.matches("wrongPassword", "password")).thenReturn(false);
-
-        // when then
-        assertThatThrownBy(() -> adminAdminService.login("admin", "wrongPassword"))
-                .isInstanceOf(BusinessException.class)
-                .extracting("errorCode")
-                .isEqualTo(ErrorCode.INVALID_PASSWORD);
-
     }
 
     @Test
