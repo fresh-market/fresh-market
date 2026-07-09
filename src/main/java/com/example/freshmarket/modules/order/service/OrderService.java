@@ -40,6 +40,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -154,7 +155,7 @@ public class OrderService {
                 .shipZipcode(address.getZipcode())
                 .shipAddress(address.getDetailAddress() == null
                         ? address.getRoadAddress()
-                        : address.getRoadAddress() + address.getDetailAddress())
+                        : address.getRoadAddress() + " " + address.getDetailAddress())
                 .orderedAt(LocalDateTime.now())
                 .build();
 
@@ -167,6 +168,11 @@ public class OrderService {
                 + "-" + String.format("%06d", savedOrder.getId());
         savedOrder.assignOrderNo(orderNo);
 
+        Map<Long, List<StockLot>> lotsByProduct =
+                stockLotRepository.findAvailableLots(productIds)
+                        .stream()
+                        .collect(Collectors.groupingBy(StockLot::getProductId));
+
         for (int i = 0; i < cartItems.size(); i++) {
             CartItem cartItem = cartItems.get(i);
             Product product = orderProducts.get(i);
@@ -178,13 +184,15 @@ public class OrderService {
                     .unitPrice(product.getPrice())
                     .qty(cartItem.getQty())
                     .build();
+
             OrderItem savedOrderItem = orderItemRepository.save(orderItem);
 
-            allocateStock(savedOrderItem);
+            List<StockLot> availableLots = lotsByProduct.getOrDefault(cartItem.getProductId(), List.of());
+
+
+            allocateStock(savedOrderItem, availableLots);
         }
 
-        // changed_by/changed_at 컬럼이 V1에서 사라져서 누가/언제 바꿨는지는 상위 BaseImmutableTimeEntity의
-        // created_at으로만 남는다 (orderstatushistory 리팩토링 참고)
         OrderStatusHistory history = OrderStatusHistory.builder()
                 .orderId(order.getId())
                 .fromStatus(null)
@@ -211,11 +219,11 @@ public class OrderService {
 
     }
 
-    private void allocateStock(OrderItem orderItem) {
+    private void allocateStock(OrderItem orderItem, List<StockLot> lots) {
 
         int remaining = orderItem.getQty();
 
-        List<StockLot> lots = stockLotRepository.findAvailableLots(orderItem.getProductId());
+        // List<StockLot> lots = stockLotRepository.findAvailableLots(orderItem.getProductId());
         for (StockLot lot : lots) {
 
             if (remaining <= 0) break;

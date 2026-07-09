@@ -6,6 +6,6 @@ import java.util.List;
 
 public interface StockLotCustomRepository {
 
-    List<StockLot> findAvailableLots(Long productId);
-
+    List<StockLot> findAvailableLots(Long productId);   // Todo: N+1
+    List<StockLot> findAvailableLots(List<Long> productIds);
 }
