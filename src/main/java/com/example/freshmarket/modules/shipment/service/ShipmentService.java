@@ -8,6 +8,7 @@ import com.example.freshmarket.modules.payment.domain.Payment;
 import com.example.freshmarket.modules.payment.domain.PaymentStatus;
 import com.example.freshmarket.modules.payment.repository.PaymentRepository;
 import com.example.freshmarket.modules.shipment.domain.Shipment;
+import com.example.freshmarket.modules.shipment.dto.ShipmentResponse;
 import com.example.freshmarket.modules.shipment.dto.ShippingRequest;
 import com.example.freshmarket.modules.shipment.repository.ShipmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class ShipmentService {
     // 관리자가 주문 목록에서 수동으로 "출고 준비 등록"을 누를 때 호출.
     // 결제가 완료된 주문에 대해서만 출고 준비를 등록할 수 있다.
     @Transactional
-    public void createShipment(Long orderId) {
+    public ShipmentResponse createShipment(Long adminId, Long orderId) {
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
@@ -44,28 +45,28 @@ public class ShipmentService {
                 .build();
 
         shipmentRepository.save(shipment);
+
+        return ShipmentResponse.from(shipment);
     }
 
     @Transactional
-    public void markAsShipped(Long shipmentId, ShippingRequest request) {
+    public ShipmentResponse markAsShipped(Long adminId, Long shipmentId, ShippingRequest request) {
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SHIPMENT_NOT_FOUND));
 
         shipment.markAsShipped(request);
+
+        return ShipmentResponse.from(shipment);
     }
 
     @Transactional
-    public void markAsDelivered(Long shipmentId) {
+    public ShipmentResponse markAsDelivered(Long adminId, Long shipmentId) {
         Shipment shipment = shipmentRepository.findById(shipmentId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.SHIPMENT_NOT_FOUND));
 
         // Todo: 택배사 API와 연동?
         shipment.markAsDelivered();
-    }
 
-    // Todo: F14 - 반품/교환 회수(INBOUND) 등록
-    @Transactional
-    public void createReturnShipment() {
-        throw new UnsupportedOperationException("Todo: F14 구현 예정");
+        return ShipmentResponse.from(shipment);
     }
 }
