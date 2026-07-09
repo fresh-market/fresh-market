@@ -35,6 +35,13 @@ public enum ErrorCode {
     // Address
     ADDRESS_NOT_FOUND(HttpStatus.BAD_REQUEST, "주소가 존재하지 않습니다."),
 
+    // Order
+    ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 주문입니다."),
+
+    // Shipment
+    PAYMENT_NOT_COMPLETED(HttpStatus.BAD_REQUEST, "결제가 완료되지 않은 주문입니다."),
+    SHIPMENT_NOT_FOUND(HttpStatus.BAD_REQUEST, "존재하지 않는 배송입니다."),
+
     // ADMIN
     ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 관리자입니다."),
     NOT_SUPER_ADMIN(HttpStatus.BAD_REQUEST, "최고관리자가 아닙니다."),
@@ -45,6 +52,7 @@ public enum ErrorCode {
     QNA_SECRET_FORBIDDEN(HttpStatus.FORBIDDEN, "비밀글은 작성자만 열람할 수 있습니다."),
     QNA_ACCESS_DENIED(HttpStatus.FORBIDDEN, "본인이 작성한 QnA만 수정 및 삭제할 수 있습니다."),
     QNA_ALREADY_ANSWERED(HttpStatus.BAD_REQUEST, "답변이 완료된 QnA는 수정할 수 없습니다."),
+
 
     ;
 
