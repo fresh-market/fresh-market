@@ -54,6 +54,7 @@ public enum ErrorCode {
     // Shipment
     PAYMENT_NOT_COMPLETED(HttpStatus.BAD_REQUEST, "결제가 완료되지 않은 주문입니다."),
     SHIPMENT_NOT_FOUND(HttpStatus.BAD_REQUEST, "존재하지 않는 배송입니다."),
+    INVALID_SHIPMENT_STATUS(HttpStatus.BAD_REQUEST, "잘못된 배송 관련 요청"),
 
     ;
 

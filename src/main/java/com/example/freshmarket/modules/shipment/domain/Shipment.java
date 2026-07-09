@@ -1,6 +1,8 @@
 package com.example.freshmarket.modules.shipment.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
 import com.example.freshmarket.modules.shipment.dto.ShippingRequest;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -60,6 +62,10 @@ public class Shipment extends BaseMutableTimeEntity {
     }
 
     public void markAsShipped(ShippingRequest request) {
+        if (this.status != ShipmentStatus.PREPARING) {
+            throw new BusinessException(ErrorCode.INVALID_SHIPMENT_STATUS);
+        }
+
         this.carrier = request.carrier();
         this.trackingNo = request.trackingNo();
         this.direction = ShipmentDirection.OUTBOUND;
@@ -68,6 +74,10 @@ public class Shipment extends BaseMutableTimeEntity {
     }
 
     public void markAsDelivered() {
+        if (this.status != ShipmentStatus.SHIPPING) {
+            throw new BusinessException(ErrorCode.INVALID_SHIPMENT_STATUS);
+        }
+
         this.status = ShipmentStatus.DELIVERED;
         this.deliveredAt = LocalDateTime.now();
     }
