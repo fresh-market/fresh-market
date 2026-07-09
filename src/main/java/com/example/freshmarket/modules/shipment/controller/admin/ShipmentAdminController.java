@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-// F14 출고/배송 스켈레톤. 엔드포인트는 DTO 확정 후 채울 예정.
 @RestController
 @RequestMapping("/api/admin/shipments")
 @RequiredArgsConstructor
