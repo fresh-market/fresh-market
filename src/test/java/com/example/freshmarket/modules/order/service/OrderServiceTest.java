@@ -20,9 +20,11 @@ import com.example.freshmarket.modules.orderstatushistory.repository.OrderStatus
 import com.example.freshmarket.modules.payment.domain.PaymentMethod;
 import com.example.freshmarket.modules.payment.domain.PaymentStatus;
 import com.example.freshmarket.modules.payment.repository.PaymentRepository;
+import com.example.freshmarket.modules.product.domain.Category;
 import com.example.freshmarket.modules.product.domain.Product;
 import com.example.freshmarket.modules.product.domain.SaleStatus;
 import com.example.freshmarket.modules.product.domain.StorageType;
+import com.example.freshmarket.modules.product.domain.Supplier;
 import com.example.freshmarket.modules.product.repository.ProductRepository;
 import com.example.freshmarket.modules.stock.domain.StockLot;
 import com.example.freshmarket.modules.stock.domain.StockLotStatus;
@@ -42,6 +44,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -116,11 +119,17 @@ class OrderServiceTest {
     }
 
     private Product createProduct(Long id, int price, SaleStatus saleStatus) {
+        Category category = Category.builder().name("테스트카테고리").build();
+        ReflectionTestUtils.setField(category, "id", 1L);
+
+        Supplier supplier = Supplier.builder().name("테스트공급처").build();
+        ReflectionTestUtils.setField(supplier, "id", 1L);
+
         Product product = Product.builder()
                 .productCode("P-" + id)
                 .name("테스트상품" + id)
-                .categoryId(1L)
-                .supplierId(1L)
+                .category(category)
+                .supplier(supplier)
                 .price(price)
                 .saleStatus(saleStatus)
                 .storageType(StorageType.COLD)
@@ -186,9 +195,11 @@ class OrderServiceTest {
             return oi;
         });
 
-        when(stockLotRepository.findAvailableLots(1L)).thenReturn(List.of(createStockLot(1L, 1L, 10)));
-        when(stockLotRepository.findAvailableLots(2L)).thenReturn(List.of(createStockLot(2L, 2L, 10)));
-        when(stockLotRepository.findAvailableLots(3L)).thenReturn(List.of(createStockLot(3L, 3L, 10)));
+        when(stockLotRepository.findAvailableLots(anyList())).thenReturn(List.of(
+                createStockLot(1L, 1L, 10),
+                createStockLot(2L, 2L, 10),
+                createStockLot(3L, 3L, 10)
+        ));
 
         OrderCreateRequest request = new OrderCreateRequest(1L, PaymentMethod.CARD);
 
