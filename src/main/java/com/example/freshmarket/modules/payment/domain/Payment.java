@@ -1,6 +1,8 @@
 package com.example.freshmarket.modules.payment.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -50,5 +52,12 @@ public class Payment extends BaseMutableTimeEntity {
         this.amount = amount;
         this.status = status != null ? status : PaymentStatus.PENDING;
         this.paymentDueDt = paymentDueDt;
+    }
+
+    public void cancel() {
+        if (this.status != PaymentStatus.PENDING) {
+            throw new BusinessException(ErrorCode.PAYMENT_NOT_PENDING);
+        }
+        this.status = PaymentStatus.CANCELED;
     }
 }

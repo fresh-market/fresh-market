@@ -49,7 +49,6 @@ public class StockLot extends BaseMutableTimeEntity {
         this.status = status != null ? status : StockLotStatus.AVAILABLE;
     }
 
-    // F11: FEFO 차감. 재고 부족/이미 소진된 로트에 대한 차감을 막는다.
     public void decreaseAvailableQty(int qty) {
         if (qty <= 0) {
             throw new IllegalArgumentException("차감 수량은 0보다 커야 합니다.");
@@ -60,6 +59,19 @@ public class StockLot extends BaseMutableTimeEntity {
         this.availableQty -= qty;
         if (this.availableQty == 0) {
             this.status = StockLotStatus.SOLD_OUT;
+        }
+    }
+
+    public void restoreAvailableQty(int qty) {
+        if (qty <= 0) {
+            throw new IllegalArgumentException("복원 수량은 0보다 커야 합니다.");
+        }
+        if (this.availableQty + qty > this.initialQty) {
+            throw new IllegalStateException("로트(id=" + getId() + ")의 복원 수량이 입고 수량을 초과합니다.");
+        }
+        this.availableQty += qty;
+        if (this.status == StockLotStatus.SOLD_OUT) {
+            this.status = StockLotStatus.AVAILABLE;
         }
     }
 }

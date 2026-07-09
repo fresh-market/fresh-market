@@ -1,6 +1,8 @@
 package com.example.freshmarket.modules.order.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.common.exception.BusinessException;
+import com.example.freshmarket.common.exception.ErrorCode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -84,5 +86,13 @@ public class Order extends BaseMutableTimeEntity {
     // order_id를 사용해 OrderNo 할당
     public void assignOrderNo(String orderNo) {
         this.orderNo = orderNo;
+    }
+
+    public void cancel() {
+        if (this.status != OrderStatus.PAYMENT_PENDING) {
+            throw new BusinessException(ErrorCode.PAYMENT_NOT_PENDING);
+        }
+
+        this.status = OrderStatus.CANCELED;
     }
 }

@@ -238,4 +238,24 @@ public class OrderService {
             throw new BusinessException(ErrorCode.INSUFFICIENT_STOCK);
         }
     }
+
+    public List<Order> cancelExpireOrders() {
+
+        List<Payment> paymentList = orderRepository.findExpiredPendingPayments();
+
+        for (Payment payment : paymentList) {
+            Order order = orderRepository.findById(payment.getOrderId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+            List<OrderItem> orderItems = orderItemRepository.findAllByOrderId(order.getId());
+
+            List<Long> orderItemIds = orderItems.stream()
+                    .map(OrderItem::getId)
+                    .toList();
+
+            List<StockAllocation> allocationList = stockAllocationRepository.findAllByOrderItemIdIn(orderItemIds);
+        }
+
+
+    }
 }
