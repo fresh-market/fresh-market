@@ -23,7 +23,7 @@ public class QnaService {
 
     // 상품별 QnA 목록 조회 (관리자는 비공개 글도 그대로 노출, 회원은 작성자 본인이 아니면 마스킹 처리)
     public Page<QnaListResponse> getQnaList(Long productId, Long currentMemberId, boolean isAdmin, Pageable pageable) {
-        Page<Qna> qnaPage = qnaRepository.findAllByProduct_IdAndDeletedAtIsNull(productId, pageable);
+        Page<Qna> qnaPage = qnaRepository.findAllByProductIdAndDeletedAtIsNull(productId, pageable);
         return qnaPage.map(qna -> QnaListResponse.from(qna, currentMemberId, isAdmin));
     }
 
@@ -36,7 +36,7 @@ public class QnaService {
             throw new BusinessException(ErrorCode.QNA_NOT_FOUND);
         }
 
-        boolean isOwner = qna.getMember().getId().equals(currentMemberId);
+        boolean isOwner = qna.getMemberId().equals(currentMemberId);
         if (!isAdmin && !qna.getIsPublic() && !isOwner) {
             throw new BusinessException(ErrorCode.QNA_SECRET_FORBIDDEN);
         }
@@ -47,7 +47,7 @@ public class QnaService {
     // QnA 수정 (작성자 본인만 가능, 답변 완료된 QnA는 수정 불가)
     @Transactional
     public QnaDetailResponse updateQna(Long qnaId, Long currentMemberId, QnaUpdateRequest request) {
-        Qna qna = qnaRepository.findByIdAndMember_IdAndDeletedAtIsNull(qnaId, currentMemberId)
+        Qna qna = qnaRepository.findByIdAndMemberIdAndDeletedAtIsNull(qnaId, currentMemberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.QNA_ACCESS_DENIED));
 
         if (qna.getStatus() == QnaStatus.ANSWERED) {
@@ -62,7 +62,7 @@ public class QnaService {
     // QnA 삭제 (작성자 본인만 가능, 소프트 삭제 처리)
     @Transactional
     public void deleteQna(Long qnaId, Long currentMemberId) {
-        Qna qna = qnaRepository.findByIdAndMember_IdAndDeletedAtIsNull(qnaId, currentMemberId)
+        Qna qna = qnaRepository.findByIdAndMemberIdAndDeletedAtIsNull(qnaId, currentMemberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.QNA_ACCESS_DENIED));
 
         qna.softDelete();

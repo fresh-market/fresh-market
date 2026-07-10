@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Builder
@@ -17,9 +18,9 @@ public class ReviewListResponse {
     private long totalElements;
     private int totalPages;
 
-    public static ReviewListResponse from(Page<Review> reviewPage) {
+    public static ReviewListResponse of(Page<Review> reviewPage, Map<Long, String> memberNicknames) {
         List<ReviewSummary> summaries = reviewPage.getContent().stream()
-                .map(ReviewSummary::from)
+                .map(review -> ReviewSummary.of(review, memberNicknames.get(review.getMemberId())))
                 .toList();
 
         return ReviewListResponse.builder()
@@ -42,10 +43,10 @@ public class ReviewListResponse {
         private String content;
         private LocalDateTime createdAt;
 
-        public static ReviewSummary from(Review review) {
+        public static ReviewSummary of(Review review, String memberNickname) {
             return ReviewSummary.builder()
                     .id(review.getId())
-                    .memberNickname(review.getMember().getName())
+                    .memberNickname(memberNickname)
                     .rating(review.getRating())
                     .title(review.getTitle())
                     .content(review.getContent())

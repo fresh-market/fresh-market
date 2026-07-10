@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -20,5 +21,12 @@ public class ReviewUpdateRequest {
 
     @NotBlank(message = "내용은 필수입니다.")
     private String content;
+
+    @Builder
+    public ReviewUpdateRequest(Integer rating, String title, String content) {
+        this.rating = rating;
+        this.title = title;
+        this.content = content;
+    }
 
 }

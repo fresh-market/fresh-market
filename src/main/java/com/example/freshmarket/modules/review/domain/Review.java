@@ -1,9 +1,6 @@
 package com.example.freshmarket.modules.review.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
-import com.example.freshmarket.modules.member.domain.Member;
-import com.example.freshmarket.modules.orderitem.domain.OrderItem;
-import com.example.freshmarket.modules.product.domain.Product;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,18 +15,15 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Review extends BaseMutableTimeEntity {
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    @Column(name = "product_id", nullable = false)
+    private Long productId;
 
-    // 구매 건당 1회 리뷰 제약을 표현하는 연관관계
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "order_item_id", nullable = false, unique = true)
-    private OrderItem orderItem;
+    @Column(name = "member_id", nullable = false)
+    private Long memberId;
+
+    @Column(name = "order_item_id", nullable = false, unique = true)
+    private Long orderItemId;
 
     @Column(nullable = false)
     private Integer rating;

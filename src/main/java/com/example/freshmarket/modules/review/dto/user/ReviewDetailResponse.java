@@ -21,13 +21,13 @@ public class ReviewDetailResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public static ReviewDetailResponse from(Review review) {
+    public static ReviewDetailResponse of(Review review, String productName, String memberNickname) {
         return ReviewDetailResponse.builder()
                 .id(review.getId())
-                .productId(review.getProduct().getId())
-                .productName(review.getProduct().getName())
-                .memberId(review.getMember().getId())
-                .memberNickname(review.getMember().getName())
+                .productId(review.getProductId())
+                .productName(productName)
+                .memberId(review.getMemberId())
+                .memberNickname(memberNickname)
                 .rating(review.getRating())
                 .title(review.getTitle())
                 .content(review.getContent())

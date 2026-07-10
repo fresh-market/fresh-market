@@ -16,6 +16,24 @@ public enum ErrorCode {
     DUPLICATE_EMAIL(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
     DEFAULT_MEMBER_GRADE_NOT_FOUND(HttpStatus.INTERNAL_SERVER_ERROR, "기본 회원 등급을 찾을 수 없습니다."),
 
+    // Member
+    MEMBER_NOT_ACTIVE(HttpStatus.BAD_REQUEST, "비정상적인 회원 상태입니다."),
+
+    // Cart
+    CART_NOT_FOUND(HttpStatus.NOT_FOUND, "장바구니가 존재하지 않습니다."),
+    EMPTY_CART(HttpStatus.BAD_REQUEST, "장바구니가 비어 있습니다."),
+
+    // Product
+    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 상품입니다."),
+    PRODUCT_OFF_SALE(HttpStatus.BAD_REQUEST, "판매 중지된 상품입니다."),
+    PRODUCT_SOLD_OUT(HttpStatus.BAD_REQUEST, "품절된 상품입니다."),
+
+    // Stock
+    INSUFFICIENT_STOCK(HttpStatus.BAD_REQUEST, "재고가 부족합니다."),
+
+    // Address
+    ADDRESS_NOT_FOUND(HttpStatus.BAD_REQUEST, "주소가 존재하지 않습니다."),
+
     // ADMIN
     ADMIN_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 관리자입니다."),
     NOT_SUPER_ADMIN(HttpStatus.BAD_REQUEST, "최고관리자가 아닙니다."),
@@ -23,6 +41,8 @@ public enum ErrorCode {
 
     // User_Product
     INVALID_PARAMETER(HttpStatus.BAD_REQUEST, "필수 파라미터가 누락되었습니다."),
+    CATEGORY_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 카테고리입니다."),
+    SUPPLIER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 공급처입니다."),
 
     // User_Product_QnA
     QNA_NOT_FOUND(HttpStatus.NOT_FOUND, "QnA를 찾을 수 없습니다."),
@@ -36,7 +56,6 @@ public enum ErrorCode {
     REVIEW_ACCESS_DENIED(HttpStatus.FORBIDDEN, "본인이 작성한 리뷰만 접근할 수 있습니다."),
     ORDER_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 주문상품입니다."),
     ORDER_ITEM_NOT_OWNED(HttpStatus.FORBIDDEN, "본인이 구매한 주문상품이 아닙니다."),
-    PRODUCT_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 상품입니다."),
 
 
     ;

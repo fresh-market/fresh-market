@@ -23,6 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -50,20 +54,18 @@ public class ReviewService {
         Order order = orderRepository.findById(orderItem.getOrderId())
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_ITEM_NOT_FOUND));
 
-        // 본인이 구매한 주문상품인지 검증 (다른 사람 주문으로 리뷰 작성 방지)
         if (!order.getMemberId().equals(memberId)) {
             throw new BusinessException(ErrorCode.ORDER_ITEM_NOT_OWNED);
         }
 
-        // 이미 해당 주문상품에 리뷰가 존재하는지 검증 (구매 건당 1회)
-        if (reviewRepository.existsByOrderItem_Id(request.getOrderItemId())) {
+        if (reviewRepository.existsByOrderItemId(request.getOrderItemId())) {
             throw new BusinessException(ErrorCode.REVIEW_ALREADY_EXISTS);
         }
 
         Review review = Review.builder()
-                .product(product)
-                .member(member)
-                .orderItem(orderItem)
+                .productId(product.getId())
+                .memberId(member.getId())
+                .orderItemId(orderItem.getId())
                 .rating(request.getRating())
                 .title(request.getTitle())
                 .content(request.getContent())
@@ -77,15 +79,15 @@ public class ReviewService {
     // 상품별 리뷰 목록 조회 (공개, 미삭제)
     public ReviewListResponse getReviewsByProduct(Long productId, Pageable pageable) {
         Page<Review> reviewPage = reviewRepository
-                .findAllByProduct_IdAndIsPublicTrueAndDeletedAtIsNull(productId, pageable);
-        return ReviewListResponse.from(reviewPage);
+                .findAllByProductIdAndIsPublicTrueAndDeletedAtIsNull(productId, pageable);
+        return ReviewListResponse.of(reviewPage, resolveMemberNicknames(reviewPage));
     }
 
     // 내가 작성한 리뷰 목록 조회 (마이페이지)
     public ReviewListResponse getMyReviews(Long memberId, Pageable pageable) {
         Page<Review> reviewPage = reviewRepository
-                .findAllByMember_IdAndDeletedAtIsNull(memberId, pageable);
-        return ReviewListResponse.from(reviewPage);
+                .findAllByMemberIdAndDeletedAtIsNull(memberId, pageable);
+        return ReviewListResponse.of(reviewPage, resolveMemberNicknames(reviewPage));
     }
 
     // 리뷰 상세 조회
@@ -93,25 +95,47 @@ public class ReviewService {
         Review review = reviewRepository.findById(reviewId)
                 .filter(r -> r.getDeletedAt() == null)
                 .orElseThrow(() -> new BusinessException(ErrorCode.REVIEW_NOT_FOUND));
-        return ReviewDetailResponse.from(review);
+
+        Product product = productRepository.findById(review.getProductId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+        Member member = memberRepository.findById(review.getMemberId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        return ReviewDetailResponse.of(review, product.getName(), member.getName());
     }
 
     // 리뷰 수정 (본인 리뷰만 가능)
     @Transactional
     public ReviewDetailResponse updateReview(Long memberId, Long reviewId, ReviewUpdateRequest request) {
-        Review review = reviewRepository.findByIdAndMember_IdAndDeletedAtIsNull(reviewId, memberId)
+        Review review = reviewRepository.findByIdAndMemberIdAndDeletedAtIsNull(reviewId, memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.REVIEW_ACCESS_DENIED));
 
         review.update(request.getRating(), request.getTitle(), request.getContent());
-        return ReviewDetailResponse.from(review);
+
+        Product product = productRepository.findById(review.getProductId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_NOT_FOUND));
+        Member member = memberRepository.findById(review.getMemberId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+
+        return ReviewDetailResponse.of(review, product.getName(), member.getName());
     }
 
     // 리뷰 삭제 (soft delete, 본인 리뷰만 가능)
     @Transactional
     public void deleteReview(Long memberId, Long reviewId) {
-        Review review = reviewRepository.findByIdAndMember_IdAndDeletedAtIsNull(reviewId, memberId)
+        Review review = reviewRepository.findByIdAndMemberIdAndDeletedAtIsNull(reviewId, memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.REVIEW_ACCESS_DENIED));
 
         review.softDelete();
+    }
+
+    private Map<Long, String> resolveMemberNicknames(Page<Review> reviewPage) {
+        List<Long> memberIds = reviewPage.getContent().stream()
+                .map(Review::getMemberId)
+                .distinct()
+                .toList();
+
+        return memberRepository.findAllById(memberIds).stream()
+                .collect(Collectors.toMap(Member::getId, Member::getName));
     }
 }

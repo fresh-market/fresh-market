@@ -5,7 +5,6 @@ import com.example.freshmarket.modules.review.dto.user.*;
 import com.example.freshmarket.modules.review.service.user.ReviewService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.apache.coyote.Response;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
