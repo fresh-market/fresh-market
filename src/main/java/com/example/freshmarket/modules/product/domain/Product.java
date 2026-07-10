@@ -26,10 +26,10 @@ public class Product extends BaseMutableTimeEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @JoinColumn(name = "category_id", nullable = false)
+    @Column(name = "category_id", nullable = false)
     private Long categoryId;
 
-    @JoinColumn(name = "supplier_id", nullable = false)
+    @Column(name = "supplier_id", nullable = false)
     private Long supplierId;
 
     @Column(name = "price", nullable = false)

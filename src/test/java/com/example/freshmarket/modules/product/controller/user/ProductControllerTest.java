@@ -45,7 +45,7 @@ class ProductControllerTest {
 
         given(productService.getProductList(any(), any())).willReturn(page);
 
-        mockMvc.perform(get("/api/v1/user-product"))
+        mockMvc.perform(get("/api/v1/products"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("테스트 상품"))
                 .andExpect(jsonPath("$.totalElements").value(1));
@@ -65,7 +65,7 @@ class ProductControllerTest {
 
         given(productService.getProductList(any(), any())).willReturn(page);
 
-        mockMvc.perform(get("/api/v1/user-product").param("categoryId", String.valueOf(categoryId)))
+        mockMvc.perform(get("/api/v1/products").param("categoryId", String.valueOf(categoryId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("채소 상품"));
     }
@@ -84,7 +84,7 @@ class ProductControllerTest {
 
         given(productService.searchByName(anyString(), any())).willReturn(page);
 
-        mockMvc.perform(get("/api/v1/user-product/search").param("keyword", keyword))
+        mockMvc.perform(get("/api/v1/products/search").param("keyword", keyword))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].name").value("사과 1kg"));
     }
@@ -93,7 +93,7 @@ class ProductControllerTest {
     @DisplayName("상품 검색 시 keyword 파라미터 누락하면 400 에러")
     @WithMockUser
     void search_missingKeyword_badRequest() throws Exception {
-        mockMvc.perform(get("/api/v1/user-product/search"))
+        mockMvc.perform(get("/api/v1/products/search"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -118,7 +118,7 @@ class ProductControllerTest {
 
         given(productService.getProductDetail(productId)).willReturn(response);
 
-        mockMvc.perform(get("/api/v1/user-product/{id}", productId))
+        mockMvc.perform(get("/api/v1/products/{id}", productId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.productCode").value("PRD-001"))
                 .andExpect(jsonPath("$.name").value("테스트 상품"))
