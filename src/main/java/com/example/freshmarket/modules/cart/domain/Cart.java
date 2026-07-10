@@ -1,30 +1,24 @@
 package com.example.freshmarket.modules.cart.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
-import jakarta.persistence.AttributeOverride;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.util.Objects;
-
-@Getter
 @Entity
 @Table(name = "cart")
-@AttributeOverride(name = "id", column = @Column(name = "cart_id"))
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AttributeOverride(name = "id", column = @Column(name = "cart_id"))
 public class Cart extends BaseMutableTimeEntity {
 
     @Column(name = "member_id", nullable = false, unique = true)
     private Long memberId;
 
-    // F1 회원가입: 1인 1카트 생성
     @Builder
     private Cart(Long memberId) {
-        this.memberId = Objects.requireNonNull(memberId, "memberId");
+        this.memberId = memberId;
     }
 }

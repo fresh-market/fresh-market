@@ -1,9 +1,6 @@
 package com.example.freshmarket.modules.qna.domain;
 
-import com.example.freshmarket.modules.admin.entity.Admin;
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
-import com.example.freshmarket.modules.member.domain.Member;
-import com.example.freshmarket.modules.product.domain.Product;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,13 +16,11 @@ import java.time.LocalDateTime;
 @Builder
 public class Qna extends BaseMutableTimeEntity {
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    @Column(name = "product_id", nullable = false)
+    private Long productId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "member_id", nullable = false)
-    private Member member;
+    @Column(name = "member_id", nullable = false)
+    private Long memberId;
 
     @ToString.Include
     @Column(name = "title", nullable = false, length = 255)
@@ -37,9 +32,8 @@ public class Qna extends BaseMutableTimeEntity {
     @Column(name = "answer", columnDefinition = "TEXT")
     private String answer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "answered_by")
-    private Admin answeredBy;
+    @Column(name = "answered_by")
+    private Long answeredBy;
 
     @Column(name = "is_public", nullable = false)
     private Boolean isPublic;

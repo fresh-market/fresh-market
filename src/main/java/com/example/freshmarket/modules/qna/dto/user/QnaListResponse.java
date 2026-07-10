@@ -1,6 +1,5 @@
 package com.example.freshmarket.modules.qna.dto.user;
 
-
 import com.example.freshmarket.modules.qna.domain.Qna;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,12 +18,12 @@ public class QnaListResponse {
     private Boolean isSecret;
 
     public static QnaListResponse from(Qna qna, Long currentMemberId, boolean isAdmin) {
-        boolean isOwner = qna.getMember().getId().equals(currentMemberId);
+        boolean isOwner = qna.getMemberId().equals(currentMemberId);
         boolean secret = !isAdmin && !qna.getIsPublic() && !isOwner;
 
         return QnaListResponse.builder()
                 .id(qna.getId())
-                .productId(qna.getProduct().getId())
+                .productId(qna.getProductId())
                 .title(secret ? "비밀글입니다." : qna.getTitle())
                 .isPublic(qna.getIsPublic())
                 .status(qna.getStatus().name())

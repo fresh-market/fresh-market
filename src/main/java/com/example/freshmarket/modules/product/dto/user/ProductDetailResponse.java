@@ -23,13 +23,13 @@ public class ProductDetailResponse {
     private List<String> imageUrls;
     private LocalDateTime createdAt;
 
-    public static ProductDetailResponse from(Product product) {
+    public static ProductDetailResponse of(Product product, String categoryName, String supplierName) {
         return ProductDetailResponse.builder()
                 .id(product.getId())
                 .productCode(product.getProductCode())
                 .name(product.getName())
-                .categoryName(product.getCategory().getName())
-                .supplierName(product.getSupplier().getName())
+                .categoryName(categoryName)
+                .supplierName(supplierName)
                 .price(product.getPrice())
                 .saleStatus(product.getSaleStatus().name())
                 .storageType(product.getStorageType().name())
