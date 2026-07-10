@@ -28,8 +28,10 @@ public enum ErrorCode {
     QNA_NOT_FOUND(HttpStatus.NOT_FOUND, "QnA를 찾을 수 없습니다."),
     QNA_SECRET_FORBIDDEN(HttpStatus.FORBIDDEN, "비밀글은 작성자만 열람할 수 있습니다."),
     QNA_ACCESS_DENIED(HttpStatus.FORBIDDEN, "본인이 작성한 QnA만 수정 및 삭제할 수 있습니다."),
-    QNA_ALREADY_ANSWERED(HttpStatus.BAD_REQUEST, "답변이 완료된 QnA는 수정할 수 없습니다.")
+    QNA_ALREADY_ANSWERED(HttpStatus.BAD_REQUEST, "답변이 완료된 QnA는 수정할 수 없습니다."),
 
+    // Admin_Product
+    INVALID_SUPPLIER_NAME(HttpStatus.BAD_REQUEST, "해당 공급자를 찾을 수 없습니다."),
 
     ;
 

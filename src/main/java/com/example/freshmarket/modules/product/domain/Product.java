@@ -1,6 +1,9 @@
 package com.example.freshmarket.modules.product.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.modules.product.dto.admin.ProductUpsertRequest;
+import com.example.freshmarket.utils.DUtil;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,13 +26,11 @@ public class Product extends BaseMutableTimeEntity {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
-    private Category category;
+    private Long categoryId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supplier_id", nullable = false)
-    private Supplier supplier;
+    private Long supplierId;
 
     @Column(name = "price", nullable = false)
     private Integer price;
