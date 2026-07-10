@@ -1,14 +1,14 @@
 package com.example.freshmarket.modules.product.repository;
 
-import com.example.freshmarket.modules.product.domain.Product;
-import com.example.freshmarket.modules.product.domain.SaleStatus;
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import com.example.freshmarket.modules.product.domain.Product;
+import com.example.freshmarket.modules.product.domain.SaleStatus;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
@@ -26,4 +26,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     // 상품명으로 조회(판매 중인 상품만)
     Page<Product> findAllByNameContainingAndSaleStatusAndDeletedAtIsNull(
             String keyword, SaleStatus saleStatus, Pageable pageable);
+
+    Optional<Product> findByNameAndSupplierId(String name, Long id);
 }

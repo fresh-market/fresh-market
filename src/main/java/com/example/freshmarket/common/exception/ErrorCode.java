@@ -59,6 +59,7 @@ public enum ErrorCode {
 
     // Admin_Product
     INVALID_SUPPLIER_NAME(HttpStatus.BAD_REQUEST, "해당 공급자를 찾을 수 없습니다."),
+    INVALID_EXPIRE_DATE(HttpStatus.BAD_REQUEST, "입고된 물품의 유통기한이 최소유통기한보다 짧습니다."),
 
     ;
 

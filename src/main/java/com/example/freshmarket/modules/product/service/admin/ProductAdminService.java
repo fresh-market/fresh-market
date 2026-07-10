@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
+import com.example.freshmarket.modules.product.domain.Category;
 import com.example.freshmarket.modules.product.domain.Product;
 import com.example.freshmarket.modules.product.domain.StockLot;
 import com.example.freshmarket.modules.product.domain.Supplier;
@@ -37,8 +38,10 @@ public class ProductAdminService {
                 .map(existingProduct -> {
                     return existingProduct;
                 }).orElseGet(() -> {
+                    Category category = categoryRepository.findByName(productUpsertRequest.category())
+                            .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
                     return productUpsertRequest.toEntity(supplier.getId(),
-                            categoryRepository.findIdByName(productUpsertRequest.category()));
+                            category);
                 });
 
         productRepository.save(product);
@@ -47,9 +50,8 @@ public class ProductAdminService {
                 .productId(product.getId())
                 .receivedDate(LocalDate.now())
                 .expiryDate(productUpsertRequest.expirationDate())
-                .initialQty(productUpsertRequest.quantity())
-                .availableQty(productUpsertRequest.quantity())
-                // .lotCode(generateLotCode())
+                .quantity(productUpsertRequest.quantity())
+                .productMinShelfLife(product.getMinShelfLifeDays())
                 .build();
 
         stockLotRepository.save(newLot);

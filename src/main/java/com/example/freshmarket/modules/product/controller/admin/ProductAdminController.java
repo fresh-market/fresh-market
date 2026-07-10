@@ -10,6 +10,7 @@ import com.example.freshmarket.common.response.SuccessResponse;
 import com.example.freshmarket.modules.product.dto.admin.ProductUpsertRequest;
 import com.example.freshmarket.modules.product.service.admin.ProductAdminService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -21,7 +22,7 @@ public class ProductAdminController {
 
     @PostMapping
     public ResponseEntity<SuccessResponse<Void>> receiveProduct(
-            @RequestBody ProductUpsertRequest productUpsertRequest) {
+            @RequestBody @Valid ProductUpsertRequest productUpsertRequest) {
 
         productService.receiveProduct(productUpsertRequest);
 
