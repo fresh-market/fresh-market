@@ -62,14 +62,22 @@ public class StockLot extends BaseMutableTimeEntity {
         }
     }
 
+    // Todo: 예외처리
     public void restoreAvailableQty(int qty) {
         if (qty <= 0) {
             throw new IllegalArgumentException("복원 수량은 0보다 커야 합니다.");
         }
+
+        if (this.status == StockLotStatus.DISPOSED) {
+            throw new IllegalStateException("로트(id=" + getId() + ")는 이미 폐기되어 복원할 수 없습니다.");
+        }
+
         if (this.availableQty + qty > this.initialQty) {
             throw new IllegalStateException("로트(id=" + getId() + ")의 복원 수량이 입고 수량을 초과합니다.");
         }
+
         this.availableQty += qty;
+        
         if (this.status == StockLotStatus.SOLD_OUT) {
             this.status = StockLotStatus.AVAILABLE;
         }

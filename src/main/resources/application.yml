@@ -2,7 +2,7 @@ spring:
   application:
     name: fresh-market
   datasource:
-    url: jdbc:mysql://mysql:3306/app_db
+    url: jdbc:mysql://localhost:9002/app_db?useSSL=false&serverTimezone=Asia/Seoul&allowPublicKeyRetrieval=true
     username: app
     password: app1234
     driver-class-name: com.mysql.cj.jdbc.Driver

@@ -1,5 +1,6 @@
 package com.example.freshmarket.modules.order.service;
 
+import com.example.freshmarket.common.entity.BaseEntity;
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
 import com.example.freshmarket.modules.address.domain.Address;
@@ -239,23 +240,60 @@ public class OrderService {
         }
     }
 
-    public List<Order> cancelExpireOrders() {
+    @Transactional
+    public Order cancelExpiredOrder(Long orderId) {
 
-        List<Payment> paymentList = orderRepository.findExpiredPendingPayments();
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 
-        for (Payment payment : paymentList) {
-            Order order = orderRepository.findById(payment.getOrderId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+        List<OrderItem> orderItems = orderItemRepository.findAllByOrderId(orderId);
+        List<Long> orderItemIds = orderItems.stream()
+                        .map(OrderItem::getId)
+                        .toList();
 
-            List<OrderItem> orderItems = orderItemRepository.findAllByOrderId(order.getId());
+        List<StockAllocation> allocations = stockAllocationRepository.findAllByOrderItemIdIn(orderItemIds);
 
-            List<Long> orderItemIds = orderItems.stream()
-                    .map(OrderItem::getId)
-                    .toList();
+        List<Long> lotIds = allocations.stream()
+                .map(StockAllocation::getStockLotId)
+                .toList();
 
-            List<StockAllocation> allocationList = stockAllocationRepository.findAllByOrderItemIdIn(orderItemIds);
+        List<StockLot> lots = stockLotRepository.findAllById(lotIds);
+
+        // N+1 방지
+        Map<Long, StockLot> lotMap = new HashMap<>();
+        for (StockLot lot : lots) {
+            lotMap.put(lot.getId(), lot);
         }
 
+        for (StockAllocation allocation : allocations) {
+            StockLot lot = lotMap.get(allocation.getStockLotId());
+            if (lot == null) {
+                throw new BusinessException(ErrorCode.STOCKLOT_NOT_FOUND);
+            }
+            lot.restoreAvailableQty(allocation.getQty());
+        }
 
+        stockAllocationRepository.deleteAll(allocations);
+
+        orderStatusHistoryRepository.save(OrderStatusHistory.builder()
+                .orderId(orderId)
+                .fromStatus(order.getStatus())
+                .toStatus(OrderStatus.CANCELED)
+                .build());
+
+        Payment payment = paymentRepository.findByOrderIdForUpdate(orderId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        order.cancel();
+        payment.cancel();
+
+        // 1. 할당내역 조회
+        // 2. 로트 복원
+        // 3. 할당내역 삭제 (소프트 딜리트 없음)
+        // 4. 주문 상태 pending -> cancel로 ㅕ변경
+        // 5. 결제 상태 pending -> cancel로 변경
+        // 5. orderStatusHistory 기록
+
+        return order;
     }
 }

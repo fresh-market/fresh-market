@@ -48,10 +48,13 @@ public enum ErrorCode {
 
     // ORDER
     PAYMENT_NOT_PENDING(HttpStatus.BAD_REQUEST, "결제 대기중인 주문만 자동 취소 가능합니다."),
-    ORDER_NOT_FOUND(HttpStatus.BAD_REQUEST, "주문을 찾을 수 없습니다."),
+    ORDER_NOT_FOUND(HttpStatus.BAD_REQUEST, "주문정보를 찾을 수 없습니다."),
 
+    // STOCKLOT
+    STOCKLOT_NOT_FOUND(HttpStatus.BAD_REQUEST ,"로트를 찾을 수 없습니다"),
 
-    ;
+    // PAYMENT
+    PAYMENT_NOT_FOUND(HttpStatus.BAD_REQUEST, "결제정보를 찾을 수 없습니다");
 
     private final HttpStatus httpStatus; // 400, 404, 500 등
     private final String message;
