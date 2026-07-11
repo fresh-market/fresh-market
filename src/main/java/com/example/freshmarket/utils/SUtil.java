@@ -17,6 +17,6 @@ public class SUtil {
 
         String randomStr = UUID.randomUUID().toString().substring(0, 4).toUpperCase();
 
-        return String.format("%s-%s-%s", prefix.toUpperCase(), dateStr, randomStr);
+        return String.format("%s-%s-%s", prefix.substring(0, Math.min(3, prefix.length())).toUpperCase(), dateStr, randomStr);
     }
 }

@@ -25,7 +25,7 @@ public record ProductUpsertRequest(
 
     public Product toEntity(Long supplierId, Category category) {
         return Product.builder()
-                .productCode(SUtil.generateProCode(category.getName().substring(0, 3)))
+                .productCode(SUtil.generateProCode(category.getName()))
                 .name(this.productName())
                 .categoryId(category.getId())
                 .supplierId(supplierId)

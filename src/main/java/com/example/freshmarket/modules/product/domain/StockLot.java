@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
 import com.example.freshmarket.common.exception.BusinessException;
 import com.example.freshmarket.common.exception.ErrorCode;
-import com.example.freshmarket.utils.DUtil;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
@@ -49,9 +48,7 @@ public class StockLot extends BaseMutableTimeEntity {
 
     @Builder
     public StockLot(Long productId, LocalDate receivedDate, LocalDate expiryDate, Integer quantity,
-            Integer productMinShelfLife) {
-
-        long daysUntilExpiry = DUtil.getDaysDifferenceFromNow(expiryDate);
+            Integer productMinShelfLife, long daysUntilExpiry) {
 
         if (daysUntilExpiry < productMinShelfLife) {
             throw new BusinessException(ErrorCode.INVALID_EXPIRE_DATE);

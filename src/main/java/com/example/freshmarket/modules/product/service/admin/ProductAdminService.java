@@ -16,8 +16,10 @@ import com.example.freshmarket.modules.product.repository.ProductRepository;
 import com.example.freshmarket.modules.product.repository.StockLotRepository;
 import com.example.freshmarket.modules.product.repository.SupplierRepository;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import static com.example.freshmarket.utils.DUtil.getDaysDifferenceFromNow;
 
 @Service
 @RequiredArgsConstructor
@@ -35,16 +37,11 @@ public class ProductAdminService {
 
         Product product = productRepository
                 .findByNameAndSupplierId(productUpsertRequest.productName(), supplier.getId())
-                .map(existingProduct -> {
-                    return existingProduct;
-                }).orElseGet(() -> {
+                .orElseGet(() -> {
                     Category category = categoryRepository.findByName(productUpsertRequest.category())
                             .orElseThrow(() -> new BusinessException(ErrorCode.CATEGORY_NOT_FOUND));
-                    return productUpsertRequest.toEntity(supplier.getId(),
-                            category);
+                    return productRepository.save(productUpsertRequest.toEntity(supplier.getId(), category));
                 });
-
-        productRepository.save(product);
 
         StockLot newLot = StockLot.builder()
                 .productId(product.getId())
@@ -52,8 +49,11 @@ public class ProductAdminService {
                 .expiryDate(productUpsertRequest.expirationDate())
                 .quantity(productUpsertRequest.quantity())
                 .productMinShelfLife(product.getMinShelfLifeDays())
+                .daysUntilExpiry(getDaysDifferenceFromNow(productUpsertRequest.expirationDate()))
                 .build();
 
         stockLotRepository.save(newLot);
+
+        product.restock();
     }
 }

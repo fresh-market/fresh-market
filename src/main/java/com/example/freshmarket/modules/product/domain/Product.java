@@ -51,4 +51,10 @@ public class Product extends BaseMutableTimeEntity {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public void restock() {
+        if (this.saleStatus == SaleStatus.SOLD_OUT) {
+            this.saleStatus = SaleStatus.ON_SALE;
+        }
+    }
 }
