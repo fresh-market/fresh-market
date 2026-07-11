@@ -1,6 +1,9 @@
 package com.example.freshmarket.modules.product.domain;
 
 import com.example.freshmarket.common.entity.BaseMutableTimeEntity;
+import com.example.freshmarket.modules.product.dto.admin.ProductUpsertRequest;
+import com.example.freshmarket.utils.DUtil;
+
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -48,4 +51,10 @@ public class Product extends BaseMutableTimeEntity {
 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
+
+    public void restock() {
+        if (this.saleStatus == SaleStatus.SOLD_OUT) {
+            this.saleStatus = SaleStatus.ON_SALE;
+        }
+    }
 }
