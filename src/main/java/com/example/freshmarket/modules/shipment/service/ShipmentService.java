@@ -5,7 +5,10 @@ import com.example.freshmarket.common.exception.ErrorCode;
 import com.example.freshmarket.modules.auditlog.AuditLog;
 import com.example.freshmarket.modules.auditlog.AuditLogRepository;
 import com.example.freshmarket.modules.order.domain.Order;
+import com.example.freshmarket.modules.order.domain.OrderStatus;
 import com.example.freshmarket.modules.order.repository.OrderRepository;
+import com.example.freshmarket.modules.orderstatushistory.domain.OrderStatusHistory;
+import com.example.freshmarket.modules.orderstatushistory.repository.OrderStatusHistoryRepository;
 import com.example.freshmarket.modules.payment.domain.Payment;
 import com.example.freshmarket.modules.payment.domain.PaymentStatus;
 import com.example.freshmarket.modules.payment.repository.PaymentRepository;
@@ -24,6 +27,7 @@ public class ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
     private final OrderRepository orderRepository;
+    private final OrderStatusHistoryRepository orderStatusHistoryRepository;
     private final PaymentRepository paymentRepository;
     private final AuditLogRepository auditLogRepository;
 
@@ -48,6 +52,8 @@ public class ShipmentService {
 
         shipmentRepository.save(shipment);
 
+        changeOrderStatus(order, OrderStatus.SHIPMENT_PREPARING);
+
         auditLogRepository.save(AuditLog.create(adminId, "출고 준비 등록", "주문ID: " + orderId, null));
 
         return ShipmentResponse.from(shipment);
@@ -59,6 +65,11 @@ public class ShipmentService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.SHIPMENT_NOT_FOUND));
 
         shipment.markAsShipped(request);
+
+        Order order = orderRepository.findById(shipment.getOrderId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+        changeOrderStatus(order, OrderStatus.SHIPPING);
 
         auditLogRepository.save(AuditLog.create(adminId, "배송 시작", "배송ID: " + shipmentId, null));
 
@@ -73,8 +84,25 @@ public class ShipmentService {
         // Todo: 택배사 API와 연동?
         shipment.markAsDelivered();
 
+        Order order = orderRepository.findById(shipment.getOrderId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
+
+        changeOrderStatus(order, OrderStatus.DELIVERED);
+
         auditLogRepository.save(AuditLog.create(adminId, "배송 완료", "배송ID: " + shipmentId, null));
 
         return ShipmentResponse.from(shipment);
+    }
+
+    // 주문 상태를 전이하고, 시퀀스 다이어그램(F14/F15) 기준대로 order_status_history에 전이 기록을 남긴다.
+    private void changeOrderStatus(Order order, OrderStatus toStatus) {
+        OrderStatus fromStatus = order.getStatus();
+        order.changeStatus(toStatus);
+
+        orderStatusHistoryRepository.save(OrderStatusHistory.builder()
+                .orderId(order.getId())
+                .fromStatus(fromStatus)
+                .toStatus(toStatus)
+                .build());
     }
 }

@@ -85,4 +85,10 @@ public class Order extends BaseMutableTimeEntity {
     public void assignOrderNo(String orderNo) {
         this.orderNo = orderNo;
     }
+
+    // 배송(F14)/구매확정(F15) 등 다른 도메인이 주문 상태 전이를 반영할 때 사용.
+    // 상태 값 자체의 유효성(순서 등)은 호출부(ShipmentService 등)에서 판단한다.
+    public void changeStatus(OrderStatus status) {
+        this.status = status;
+    }
 }
