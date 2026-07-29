@@ -6,8 +6,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-// V1__init_schema.sql 기준: audit_log는 created_at만 있고 updated_at은 없음 -> BaseImmutableTimeEntity 상속.
-// 더 이상 @CreatedDate/@EntityListeners(AuditingEntityListener.class)를 쓰지 않는다 (BaseImmutableTimeEntity가 DB default로 처리).
 @Entity
 @Table(name = "audit_log")
 @Getter
@@ -28,6 +26,9 @@ public class AuditLog extends BaseImmutableTimeEntity {
     // @Lob(LONGTEXT로 검증) 대신 컬럼 타입을 명시해 DDL과 일치시킴
     @Column(columnDefinition = "TEXT")
     private String detail;
+
+    // createdAt은 BaseImmutableTimeEntity가 insertable=false로 제공한다.
+    // DB의 DEFAULT CURRENT_TIMESTAMP가 채워준다 (비즈니스 실행 시각과 DB 기록 시각을 분리).
 
     // AuditLog는 Service의 개념이 아니라 정적 팩토리 메서드로 만들었음
     private AuditLog(Long adminId, String action, String target, String detail) {
