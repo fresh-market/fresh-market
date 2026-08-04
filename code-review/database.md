@@ -6,12 +6,13 @@ Repository, Entity, SQL, 마이그레이션 변경에 적용한다.
 
 ## 1. JPA N+1
 
-연관 엔티티를 루프마다 조회하여 쿼리가 폭증하는지 본다.
+연관 엔티티를 루프마다 조회하여 쿼리가 폭증하는지 본다. 연관 엔티티 접근뿐 아니라, 같은 단건 쿼리(조회/저장/삭제)를 루프에서 반복 호출하는 것도 같은 성격의 문제다.
 
 점검 항목
 * findAll 등 컬렉션 조회 후 루프에서 연관 엔티티에 접근하는가
 * 지연 로딩 연관을 화면 단에서 반복 접근하는가
 * 적절히 fetch join 또는 @EntityGraph를 적용했는가
+* 루프에서 findById/save/delete 같은 단건 리포지토리 메서드를 반복 호출하는가 (IN 조회, saveAll, 벌크 삭제로 대체 가능한지)
 
 ```java
 // 점검 대상: 지연 로딩으로 N+1 발생
@@ -23,6 +24,27 @@ for (Order o : orders) {
 // 개선: fetch join으로 한 번에 조회
 @Query("SELECT o FROM Order o JOIN FETCH o.member")
 List<Order> findAllWithMember();
+```
+
+```java
+// 점검 대상: 루프에서 상품별로 단건 조회를 반복 호출 (실제 발견된 사례: OrderService.allocateStock)
+for (CartItem cartItem : cartItems) {
+    List<StockLot> lots = stockLotRepository.findAvailableLots(cartItem.getProductId());
+    // ... 카트 아이템 수만큼 조회 쿼리 반복
+}
+
+// 개선: 루프 밖에서 IN 조회로 한 번에 가져와 상품별로 매핑 후 재사용
+Map<Long, List<StockLot>> lotsByProduct = stockLotRepository.findAvailableLots(productIds)
+        .stream()
+        .collect(Collectors.groupingBy(StockLot::getProductId));
+```
+
+```java
+// 점검 대상: deleteAll(Iterable)은 항목마다 개별 DELETE를 실행 (실제 발견된 사례: cartItemRepository.deleteAll(cartItems))
+cartItemRepository.deleteAll(cartItems);
+
+// 개선: 단일 벌크 쿼리로 처리 (자세한 내용은 bulk-delete-guideline.md)
+cartItemRepository.deleteAllInBatch(cartItems);
 ```
 
 ## 2. 인덱스 활용

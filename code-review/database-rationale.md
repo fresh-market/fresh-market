@@ -40,6 +40,43 @@ List<Order> findAllWithMember();
 
 fetch join은 필요한 쿼리에서만 함께 가져오므로 N+1과 무조건 즉시 로딩 사이의 절충이 된다.
 
+### 왜 "같은 단건 쿼리를 여러 번 쓰는 것"도 N+1과 같이 봐야 하는가
+연관 엔티티를 지연 로딩으로 반복 접근하는 것만 N+1이 아니다. 개발자가 직접 짠 루프에서 findById/save/delete 같은 단건 리포지토리 메서드를 반복 호출해도 쿼리 수가 똑같이 컬렉션 크기만큼 늘어난다. 원인이 프레임워크의 지연 로딩이 아니라 개발자가 직접 쓴 반복문이라는 점만 다르다.
+
+실제로 이 프로젝트에서 발견된 사례:
+
+```java
+// OrderService.allocateStock — 카트 아이템마다 재고 로트를 개별 조회
+for (CartItem cartItem : cartItems) {
+    List<StockLot> lots = stockLotRepository.findAvailableLots(cartItem.getProductId());
+    // 상품이 5개면 조회 쿼리 5번
+}
+```
+
+```sql
+SELECT * FROM stock_lot WHERE product_id = 1 AND status='AVAILABLE' ...;
+SELECT * FROM stock_lot WHERE product_id = 2 AND status='AVAILABLE' ...;
+-- ... 카트 상품 수만큼 반복
+```
+
+이 프로젝트의 다른 브랜치(`feature/order/shipment`)에서는 같은 로직을 아래처럼 루프 진입 전에 `productIds` 전체로 한 번에 IN 조회한 뒤 `groupingBy`로 상품별 맵을 만들어 재사용하도록 이미 고쳤다. 두 브랜치가 나중에 합쳐질 때 어느 버전이 남는지 반드시 확인해야 한다.
+
+```java
+Map<Long, List<StockLot>> lotsByProduct = stockLotRepository.findAvailableLots(productIds)
+        .stream()
+        .collect(Collectors.groupingBy(StockLot::getProductId));
+```
+
+`deleteAll(Iterable)`도 같은 문제다. 항목 수만큼 개별 DELETE를 실행한다.
+
+```java
+// cartItemRepository.deleteAll(cartItems) / stockAllocationRepository.deleteAll(allocations)
+// 컬렉션 크기만큼 DELETE 문이 개별로 나간다
+cartItemRepository.deleteAll(cartItems);
+```
+
+개선 방법과 주의할 트레이드오프(연관관계·cascade가 있는 엔티티라면 벌크 삭제로 바꾸면 안 되는 이유 등)는 [bulk-delete-guideline.md](./bulk-delete-guideline.md)에 정리했다.
+
 ## 2. 인덱스 활용
 
 ### 왜 컬럼에 함수를 씌우면 안 되는가
